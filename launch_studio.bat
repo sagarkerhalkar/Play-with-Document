@@ -2,7 +2,7 @@
 setlocal
 cd /d "%~dp0"
 
-set "PORT=80"
+set "PORT=3462"
 if not "%NEXTTOPPER_PORT%"=="" set "PORT=%NEXTTOPPER_PORT%"
 
 where py >nul 2>nul
