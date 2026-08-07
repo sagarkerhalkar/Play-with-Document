@@ -1,0 +1,8 @@
+streamlit>=1.38,<2
+pypdf>=5.0,<7
+PyMuPDF>=1.24,<2
+Pillow>=10,<13
+pdf2docx>=0.5.8,<1
+reportlab>=4,<5
+pdfplumber>=0.11,<1
+imageio-ffmpeg>=0.5,<1
