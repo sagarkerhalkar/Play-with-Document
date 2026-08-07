@@ -1,0 +1,18 @@
+[server]
+port = 3462
+headless = true
+address = "0.0.0.0"
+maxUploadSize = 4096
+maxMessageSize = 4096
+fileWatcherType = "poll"
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#2563EB"
+backgroundColor = "#F8FAFC"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#0F172A"
+font = "sans serif"
