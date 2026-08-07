@@ -1,0 +1,9 @@
+fastapi>=0.115,<1
+uvicorn[standard]>=0.34,<1
+python-multipart>=0.0.20,<1
+PyMuPDF>=1.26.7,<2
+Pillow>=11,<13
+pypdf>=5,<7
+reportlab>=4,<5
+pdf2docx>=0.5.8,<1
+imageio-ffmpeg>=0.6,<1
