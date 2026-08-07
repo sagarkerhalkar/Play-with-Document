@@ -40,11 +40,19 @@ Ghostscript prepress compression remains available only as an explicitly labeled
 4. Optional: install Ghostscript only for the explicitly non-lossless compression mode.
 5. Run `launch_studio.bat`.
 
-The launcher defaults to port 80. To use another port:
+The launcher and Streamlit configuration default to **port 3462** because port 80 is already occupied on the target server.
+
+To temporarily use another port:
 
 ```bat
-set NEXTTOPPER_PORT=8501
+set NEXTTOPPER_PORT=3463
 launch_studio.bat
+```
+
+Direct launch:
+
+```bat
+python -m streamlit run app.py --server.port 3462 --server.address 0.0.0.0
 ```
 
 ## Tests
