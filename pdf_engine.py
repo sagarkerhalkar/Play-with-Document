@@ -30,6 +30,7 @@ class OptimizationResult:
     original_size: int
     output_size: int
     used_original: bool
+    visually_verified: bool = False
 
     @property
     def saved_bytes(self) -> int:
@@ -96,7 +97,36 @@ def inspect_pdf(data: bytes, password: str = "") -> PdfInfo:
         doc.close()
 
 
-def lossless_optimize_pdf(data: bytes, password: str = "") -> OptimizationResult:
+def _render_identity(data_a: bytes, data_b: bytes, password: str = "", dpi: int = 96) -> bool:
+    """Compare page renders pixel-for-pixel with bounded per-page memory use."""
+    doc_a = _open_pdf(data_a, password)
+    doc_b = _open_pdf(data_b, password)
+    try:
+        if doc_a.page_count != doc_b.page_count:
+            return False
+        for index in range(doc_a.page_count):
+            page_a = doc_a[index]
+            page_b = doc_b[index]
+            if page_a.rect != page_b.rect or page_a.rotation != page_b.rotation:
+                return False
+            pix_a = page_a.get_pixmap(dpi=dpi, alpha=False)
+            pix_b = page_b.get_pixmap(dpi=dpi, alpha=False)
+            if (pix_a.width, pix_a.height, pix_a.n) != (pix_b.width, pix_b.height, pix_b.n):
+                return False
+            if bytes(pix_a.samples) != bytes(pix_b.samples):
+                return False
+        return True
+    finally:
+        doc_a.close()
+        doc_b.close()
+
+
+def lossless_optimize_pdf(
+    data: bytes,
+    password: str = "",
+    verify_visual: bool = True,
+    verify_dpi: int = 96,
+) -> OptimizationResult:
     """Optimize PDF structure while preserving page content quality."""
     doc = _open_pdf(data, password)
     try:
@@ -110,12 +140,27 @@ def lossless_optimize_pdf(data: bytes, password: str = "") -> OptimizationResult
             original_size=len(data),
             output_size=len(data),
             used_original=True,
+            visually_verified=True,
         )
+
+    visually_verified = True
+    if verify_visual:
+        visually_verified = _render_identity(data, optimized, password=password, dpi=verify_dpi)
+        if not visually_verified:
+            return OptimizationResult(
+                data=data,
+                original_size=len(data),
+                output_size=len(data),
+                used_original=True,
+                visually_verified=False,
+            )
+
     return OptimizationResult(
         data=optimized,
         original_size=len(data),
         output_size=len(optimized),
         used_original=False,
+        visually_verified=visually_verified,
     )
 
 
