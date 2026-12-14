@@ -16,8 +16,12 @@ Version 9 turns the local app into a public website:
 
 ## Run on Windows
 
+Easiest: run `SETUP_SASHOVA.ps1` (see step 1 of the guide). It installs into `D:\sashova`, sets up start-on-login and opens the app.
+
+Manual:
+
 ```bat
-cd /d D:\play_with_document_v5
+cd /d D:\sashova
 INSTALL_WINDOWS.bat
 launch_studio.bat
 ```

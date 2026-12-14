@@ -56,7 +56,7 @@ def svg(name: str, size: int = 24, cls: str = "") -> str:
 
 
 LOGO = ('<svg class="logo-mark" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">'
-        '<rect width="34" height="34" rx="9" fill="#0b6b63"/>'
+        '<rect width="34" height="34" rx="9" fill="#2d46e0"/>'
         '<path d="M24 0h1a9 9 0 0 1 9 9v1z" fill="#f5b53d"/>'
         '<path d="M22 11.6c-.9-1.9-2.8-3-5.1-3-3 0-5.1 1.6-5.1 4 0 5.5 10.6 2.9 10.6 8.6 0 2.5-2.2 4.3-5.4 4.3-2.6 0-4.7-1.3-5.6-3.4" '
         'fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg>')

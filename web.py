@@ -38,8 +38,8 @@ def e(v: Any) -> str:
 # (icon colour, tint) per category
 CATEGORY_COLORS = {
     "organize": ("#c2410c", "#fff0e6"),
-    "optimize": ("#0b6b63", "#e2f2ef"),
-    "convert-to": ("#1d4ed8", "#e8eeff"),
+    "optimize": ("#2d46e0", "#eceffe"),
+    "convert-to": ("#0369a1", "#e3f2fb"),
     "convert-from": ("#7c3aed", "#f1eafe"),
     "edit": ("#be185d", "#fde8f1"),
     "security": ("#334155", "#edf0f4"),
@@ -177,7 +177,7 @@ def render_page(*, request: Request, user: Any, plan: Any, page: str, title: str
 <meta property="og:description" content="{e(description)}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{e(canonical)}">
-<meta name="theme-color" content="#0b6b63">
+<meta name="theme-color" content="#2d46e0">
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/site.css?v={ASSET_VERSION}">
 {adsense_head}

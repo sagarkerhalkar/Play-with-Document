@@ -8,15 +8,23 @@ You need: the PC that runs the app, about ₹800–1,000 a year for a domain nam
 
 ---
 
-## Step 1 — Install the new version
+## Step 1 — Install Sashova (one command)
 
-1. Back up your current folder: copy `D:\play_with_document_v5` to `D:\play_with_document_v5_backup`.
-2. Stop the old app: double-click `STOP_PORT_3462.bat` and answer **Y**.
-3. Download the new code (GitHub → *Code* → *Download ZIP*) and extract it.
-4. Copy **everything** from the extracted folder into `D:\play_with_document_v5`, replacing files.
-   Keep your existing `.venv` folder. You can delete the old `static\index.html`, `static\app.js`, `static\app.css`.
-5. Double-click `INSTALL_WINDOWS.bat` (no new packages are needed, this only checks everything and creates `.env`).
-6. Double-click `launch_studio.bat` and open <http://localhost:3462>. You should see the new home page.
+Open **PowerShell as Administrator** (Start menu → type PowerShell → right-click → *Run as administrator*) and paste:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass -Force; Invoke-WebRequest https://raw.githubusercontent.com/sagarkerhalkar/Play-with-Document/main/SETUP_SASHOVA.ps1 -UseBasicParsing -OutFile $env:TEMP\setup_sashova.ps1; & $env:TEMP\setup_sashova.ps1
+```
+
+The script:
+1. stops the old app on port 3462 and removes the old startup task,
+2. downloads Sashova from GitHub into `D:\sashova`,
+3. installs it (`INSTALL_WINDOWS.bat`),
+4. lists the old `D:\play_with_document_v4/v5/v6` folders and deletes them **only if you type `DELETE`**,
+5. creates a startup task `Sashova_Autoboot` so it starts when you log in,
+6. starts Sashova and opens <http://localhost:3462>.
+
+To update later, run the same command again. Your `.env` settings and `data` folder are kept.
 
 ## Step 2 — Buy a domain and add it to Cloudflare
 
@@ -40,7 +48,7 @@ You need: the PC that runs the app, about ₹800–1,000 a year for a domain nam
 
 ## Step 4 — Switch the app to public mode
 
-Open `D:\play_with_document_v5\.env` in Notepad and set:
+Open `D:\sashova\.env` in Notepad and set:
 
 ```ini
 PUBLIC_BASE_URL=https://sashova.com
@@ -64,16 +72,15 @@ use it at `http://156.156.40.51:3462` inside your office, keep `HOST=0.0.0.0`. E
 added during troubleshooting unless you need office access:
 
 ```powershell
-Remove-NetFirewallRule -DisplayName "Next Topper Studio 3462"
+Remove-NetFirewallRule -DisplayName "Sashova 3462"
 ```
 
 ## Step 5 — Keep it running
 
 * **Power settings:** set *Sleep* to **Never** (Settings → System → Power).
-* **Start after restart:** Task Scheduler already has `NextTopperStudio_Autoboot` (currently *Disabled*). Make sure its
-  action runs `D:\play_with_document_v5\launch_studio.bat`, set the trigger to **At startup**, tick
-  *Run whether user is logged on or not*, then **Enable** it. Use only this one way to start the app (not also App Hub)
-  so two launchers don't run at once.
+* **Start after restart:** the setup script created the task `Sashova_Autoboot`, which starts Sashova when you log in.
+  Turn on automatic sign-in for this PC, or log in after each restart. If App Hub also starts the old app, remove that
+  entry or point it to `D:\sashova\launch_studio.bat`, so only one launcher runs.
 * **Problems?** Check `logs\server.log` (errors from the app) and `logs\launcher_crash.log`.
 * **Back up** `data\studio.db` (user accounts and payments) every week.
 
@@ -106,7 +113,7 @@ Prices are set by `PREMIUM_MONTHLY_INR` and `PREMIUM_YEARLY_INR`.
 
 ## Admin commands
 
-Run in the app folder (`cd /d D:\play_with_document_v5`):
+Run in the app folder (`cd /d D:\sashova`):
 
 ```bat
 .venv\Scripts\python.exe manage.py stats
