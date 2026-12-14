@@ -1,0 +1,5 @@
+# Optional engines. The app still starts if one of these is unavailable.
+pdf2docx>=0.5.8,<1
+msoffcrypto-tool>=5.4,<6
+pyzipper>=0.3.6,<1
+py7zr>=0.22,<1
