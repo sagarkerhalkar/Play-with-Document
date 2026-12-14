@@ -32,7 +32,7 @@ REM    automatically - it may be busy. Ask the operator to use STOP_PORT_3462.ba
 call :portpid
 if defined PORTPID (
   echo [%date% %time%] Port %PORT% is used by PID !PORTPID! which did not answer the health check. Not starting a second copy.>> "logs\launcher_crash.log"
-  echo Port %PORT% is busy ^(PID !PORTPID!^) but not answering. Run STOP_PORT_3462.bat if it is stuck.
+  echo Port %PORT% is used by another program ^(PID !PORTPID!^). Stop it with STOP_PORT_3462.bat, then start Sashova again.
   exit /b 2
 )
 
@@ -66,7 +66,7 @@ goto :run
 set "HEALTHY=0"
 for /l %%i in (1,1,3) do (
   if !HEALTHY!==0 (
-    powershell -NoProfile -Command "try { $h=Invoke-RestMethod -Uri 'http://127.0.0.1:%PORT%/api/health' -TimeoutSec 10; if($h.ok){exit 0}else{exit 1} } catch { exit 1 }" >nul 2>nul
+    powershell -NoProfile -Command "try { $h=Invoke-RestMethod -Uri 'http://127.0.0.1:%PORT%/api/health' -TimeoutSec 10; if($h.ok -and $h.app -eq 'Sashova'){exit 0}else{exit 1} } catch { exit 1 }" >nul 2>nul
     if !errorlevel!==0 (set "HEALTHY=1") else (timeout /t 2 /nobreak >nul)
   )
 )

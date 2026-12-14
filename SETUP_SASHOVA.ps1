@@ -30,6 +30,26 @@ if (Get-ScheduledTask -TaskName $OldTask -ErrorAction SilentlyContinue) {
   Unregister-ScheduledTask -TaskName $OldTask -Confirm:$false
   Ok "Removed old startup task $OldTask"
 }
+# App Hub (D:\timetable-intelligence-platform) restarts the old app. Point it to the new folder.
+$hubRoots = @('D:\timetable-intelligence-platform\hub_core', 'D:\timetable-intelligence-platform\hub_data') | Where-Object { Test-Path $_ }
+if ($hubRoots) {
+  $hubFiles = Get-ChildItem $hubRoots -Recurse -File -Include *.py,*.json,*.yaml,*.yml,*.ini,*.toml,*.txt,*.bat,*.cmd -ErrorAction SilentlyContinue |
+    Where-Object { $_.FullName -notmatch '\\(backups?|[^\\]*backup[^\\]*|__pycache__|tests?)\\' } |
+    Where-Object { Select-String -LiteralPath $_.FullName -Pattern 'play_with_document_v5' -Quiet }
+  foreach ($f in $hubFiles) {
+    Copy-Item -LiteralPath $f.FullName -Destination ($f.FullName + '.before-sashova') -Force
+    $text = [IO.File]::ReadAllText($f.FullName)
+    $text = [regex]::Replace($text, '(D:[\\/]+)play_with_document_v5', '${1}sashova')
+    [IO.File]::WriteAllText($f.FullName, $text)
+    Ok "App Hub now points to D:\sashova in $($f.FullName)"
+  }
+  $hubDb = Get-ChildItem $hubRoots -Recurse -File -Include *.db,*.sqlite,*.sqlite3 -ErrorAction SilentlyContinue |
+    Where-Object { $_.FullName -notmatch 'backup' -and (Select-String -LiteralPath $_.FullName -Pattern 'play_with_document_v5' -Quiet) }
+  foreach ($d in $hubDb) { Warn "App Hub database $($d.FullName) still mentions the old folder. Change the Next Topper Studio entry in App Hub to D:\sashova\launch_studio.bat" }
+  $hubProcs = Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'app_hub' }
+  if ($hubProcs) { Warn 'Restart App Hub (or restart the PC) so it uses the new folder.' }
+}
+Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'play_with_document' -and $_.ProcessId -ne $PID } | ForEach-Object { try { Stop-Process -Id $_.ProcessId -Force -ErrorAction Stop } catch { } }
 Start-Sleep -Seconds 2
 
 # ---------------------------------------------------------------- 2
@@ -72,6 +92,8 @@ if (-not $existing) {
   $existing | ForEach-Object { Write-Host "     $_" -ForegroundColor Yellow }
   $answer = Read-Host '   Type DELETE to delete them, or press Enter to keep them'
   if ($answer -ceq 'DELETE') {
+    Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'play_with_document' -and $_.ProcessId -ne $PID } | ForEach-Object { try { Stop-Process -Id $_.ProcessId -Force -ErrorAction Stop } catch { } }
+    Start-Sleep -Seconds 2
     foreach ($f in $existing) {
       try { Remove-Item -LiteralPath $f -Recurse -Force -ErrorAction Stop; Ok "Deleted $f" }
       catch { Warn "Could not fully delete $f (a file is in use). Restart the PC and delete it by hand." }
@@ -96,13 +118,15 @@ Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"$Target\launch_studio.bat`
 $up = $false
 for ($i = 0; $i -lt 60 -and -not $up; $i++) {
   Start-Sleep -Seconds 2
-  try { $h = Invoke-RestMethod -Uri "http://127.0.0.1:$Port/api/health" -TimeoutSec 5; if ($h.ok) { $up = $true } } catch { }
+  try { $h = Invoke-RestMethod -Uri "http://127.0.0.1:$Port/api/health" -TimeoutSec 5; if ($h.ok -and $h.app -eq 'Sashova') { $up = $true } } catch { }
 }
 if ($up) {
   Ok "Sashova $($h.version) is running: http://localhost:$Port"
   Start-Process "http://localhost:$Port"
 } else {
-  Warn "Sashova did not answer yet. Check $Target\logs\server.log for the error."
+  $other = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($other) { Warn "Another program is using port $Port (PID $($other.OwningProcess)). It may be the old app started by App Hub. Stop it with STOP_PORT_3462.bat and run this script again." }
+  else { Warn "Sashova did not answer yet. Check $Target\logs\server.log for the error." }
 }
 Write-Host ''
 Write-Host 'Done.' -ForegroundColor Cyan
