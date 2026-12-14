@@ -2,7 +2,7 @@
 setlocal EnableExtensions
 cd /d "%~dp0"
 echo ================================================================
-echo   Next Topper Studio 9 - Windows Setup
+echo   Sashova - Windows Setup
 echo ================================================================
 
 set "PY="

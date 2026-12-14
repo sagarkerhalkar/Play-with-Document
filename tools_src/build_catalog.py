@@ -320,6 +320,10 @@ TOOLS = [
 FEATURED = ["merge-pdf", "split-pdf", "compress-pdf", "pdf-to-word", "word-to-pdf", "edit-pdf",
             "jpg-to-pdf", "pdf-to-jpg", "sign-pdf", "protect-pdf", "unlock-pdf", "compress-video"]
 
+ICONS = {'merge-pdf': 'merge', 'split-pdf': 'split', 'remove-pages': 'remove', 'rotate-pdf': 'rotate', 'page-numbers': 'numbers', 'crop-pdf': 'crop', 'compress-pdf': 'compress', 'repair-pdf': 'repair', 'ocr-pdf': 'ocr', 'word-to-pdf': 'word', 'excel-to-pdf': 'excel', 'powerpoint-to-pdf': 'ppt', 'jpg-to-pdf': 'image', 'text-to-pdf': 'text', 'html-to-pdf': 'code', 'pdf-to-word': 'word', 'pdf-to-powerpoint': 'ppt', 'pdf-to-excel': 'excel', 'pdf-to-jpg': 'image', 'pdf-to-pdfa': 'archive', 'pdf-to-markdown': 'markdown', 'edit-pdf': 'edit', 'sign-pdf': 'sign', 'watermark-pdf': 'watermark', 'redact-pdf': 'redact', 'fill-pdf-form': 'form', 'protect-pdf': 'lock', 'unlock-pdf': 'unlock', 'remove-file-password': 'key', 'compare-pdf': 'compare', 'image-converter': 'convert', 'compress-video': 'video'}
+for _t in TOOLS:
+    _t["icon"] = ICONS[_t["slug"]]
+
 if __name__ == "__main__":
     slugs = [t["slug"] for t in TOOLS]
     assert len(slugs) == len(set(slugs)), "duplicate slug"

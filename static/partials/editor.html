@@ -1,12 +1,11 @@
-<div id="editorEmpty" class="sheet editor-open">
+<div id="editorEmpty" class="editor-open">
   <div>
-    <h2 style="font-size:1.6rem;line-height:32px;margin:0">Open a PDF to edit</h2>
-    <p class="muted" style="line-height:32px;margin:0">Click any text to change it, or add text, images and signatures where you click.</p>
-    <p class="sheet-note">Files are deleted automatically after you leave.</p>
+    <h2>Open a PDF to start editing</h2>
+    <p class="muted" style="max-width:48ch;margin:0">Click any text to change it, or add text, images and your signature wherever you click. Pages can be rotated, reordered and removed.</p>
   </div>
-  <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start">
-    <input id="editorPassword" class="password-input" type="password" placeholder="PDF password (only if protected)" autocomplete="off" style="border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;width:260px">
-    <label class="btn primary big">Open PDF<input id="editorFile" type="file" accept="application/pdf" hidden></label>
+  <div style="display:flex;flex-direction:column;gap:10px;align-items:stretch;flex:0 1 280px">
+    <input id="editorPassword" class="password-input" type="password" placeholder="PDF password, if protected" autocomplete="off">
+    <label class="btn primary huge">Open PDF<input id="editorFile" type="file" accept="application/pdf" hidden></label>
     <div id="editorOpenStatus" class="open-status hidden"><div><span>Uploading</span><b>0%</b></div><i><em style="width:0%"></em></i></div>
   </div>
 </div>

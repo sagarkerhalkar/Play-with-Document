@@ -10,6 +10,7 @@ from typing import Any, Callable
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 
+from icons import LOGO, svg
 from site_config import settings
 
 ROOT = Path(__file__).resolve().parent
@@ -34,14 +35,15 @@ def e(v: Any) -> str:
     return html.escape("" if v is None else str(v), quote=True)
 
 
+# (icon colour, tint) per category
 CATEGORY_COLORS = {
-    "organize": "#e8590c",
-    "optimize": "#2f9e44",
-    "convert-to": "#1971c2",
-    "convert-from": "#6741d9",
-    "edit": "#c2255c",
-    "security": "#343a40",
-    "media": "#0c8599",
+    "organize": ("#c2410c", "#fff0e6"),
+    "optimize": ("#0b6b63", "#e2f2ef"),
+    "convert-to": ("#1d4ed8", "#e8eeff"),
+    "convert-from": ("#7c3aed", "#f1eafe"),
+    "edit": ("#be185d", "#fde8f1"),
+    "security": ("#334155", "#edf0f4"),
+    "media": ("#0e7490", "#e1f4f8"),
 }
 
 
@@ -50,8 +52,9 @@ def size_text(mb: int) -> str:
 
 
 def tile(tool: dict, size: str = "") -> str:
-    color = CATEGORY_COLORS.get(tool["category"], "#495057")
-    return f'<span class="tile {size}" style="--tile:{color}" aria-hidden="true">{e(tool["glyph"])}</span>'
+    fg, bg = CATEGORY_COLORS.get(tool["category"], ("#334155", "#edf0f4"))
+    px = {"xs": 16, "sm": 20, "lg": 30}.get(size, 24)
+    return f'<span class="tile {size}" style="--fg:{fg};--bg:{bg}" aria-hidden="true">{svg(tool.get("icon", "file"), px)}</span>'
 
 
 # ------------------------------------------------------------------ ads
@@ -86,19 +89,20 @@ def nav_menu() -> str:
 def header(user: Any) -> str:
     if user:
         badge = '<span class="badge-premium">Premium</span>' if user.is_premium else ""
-        account = f'<a class="btn ghost" href="/account">{badge}<span>My account</span></a>'
+        initial = e((user.name or user.email or "?")[:1].upper())
+        account = f'<a class="account-chip" href="/account">{badge}<span class="avatar">{initial}</span><span class="sr-only">My account</span></a>'
     else:
-        account = '<a class="btn ghost" href="/login">Log in</a><a class="btn primary" href="/signup">Sign up</a>'
+        account = '<a class="btn text" href="/login">Log in</a><a class="btn primary" href="/signup">Sign up free</a>'
     return f"""
 <header class="site-header">
   <div class="wrap header-row">
-    <a class="logo" href="/" aria-label="{e(settings.site_name)} home"><span class="logo-mark">NT</span><span class="logo-text">{e(settings.site_name)}</span></a>
+    <a class="logo" href="/" aria-label="{e(settings.site_name)} home">{LOGO}<span class="logo-text">{e(settings.site_name)}</span></a>
     <nav class="main-nav" aria-label="Main">
-      <a href="/merge-pdf">Merge</a><a href="/split-pdf">Split</a><a href="/compress-pdf">Compress</a>
-      <a href="/pdf-to-word">PDF to Word</a><a href="/edit-pdf">Edit</a>
-      <div class="menu"><button class="menu-btn" type="button" aria-expanded="false">All tools <span aria-hidden="true">▾</span></button>
-        <div class="mega" role="menu">{nav_menu()}</div></div>
-      <a href="/pricing" class="nav-pricing">Pricing</a>
+      <div class="menu"><button class="menu-btn" type="button" aria-expanded="false">All tools {svg("down", 16)}</button>
+        <div class="mega">{nav_menu()}</div></div>
+      <a href="/compress-pdf">Compress</a><a href="/merge-pdf">Merge</a>
+      <a href="/pdf-to-word">PDF to Word</a><a href="/edit-pdf">Edit PDF</a>
+      <a href="/pricing">Pricing</a>
     </nav>
     <div class="header-actions">{account}</div>
     <button class="burger" type="button" aria-label="Open menu"><span></span><span></span><span></span></button>
@@ -116,7 +120,7 @@ def footer() -> str:
     return f"""
 <footer class="site-footer">
   <div class="wrap footer-grid">
-    <div class="footer-brand"><a class="logo" href="/"><span class="logo-mark">NT</span><span class="logo-text">{e(settings.site_name)}</span></a>
+    <div class="footer-brand"><a class="logo" href="/">{LOGO}<span class="logo-text">{e(settings.site_name)}</span></a>
       <p>Free online tools for PDF, documents, images and video. Files are deleted automatically after {settings.file_retention_minutes} minutes.</p></div>
     {''.join(cols)}
     <div><h4>Company</h4><a href="/pricing">Pricing</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="/refund-policy">Refund policy</a></div>
@@ -173,7 +177,7 @@ def render_page(*, request: Request, user: Any, plan: Any, page: str, title: str
 <meta property="og:description" content="{e(description)}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{e(canonical)}">
-<meta name="theme-color" content="#1f3bd1">
+<meta name="theme-color" content="#0b6b63">
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/site.css?v={ASSET_VERSION}">
 {adsense_head}
@@ -195,66 +199,88 @@ def render_page(*, request: Request, user: Any, plan: Any, page: str, title: str
 # ------------------------------------------------------------------ page bodies
 def home_body(show_ads: bool) -> str:
     cat = catalog()
-    chips = '<button class="chip active" data-cat="all" type="button">All</button>' + "".join(
+    by = cat["by_slug"]
+    chips = '<button class="chip active" data-cat="all" type="button">All tools</button>' + "".join(
         f'<button class="chip" data-cat="{e(c["id"])}" type="button">{e(c["name"])}</button>' for c in cat["categories"])
     cards = "".join(
-        f'<a class="tool-card" href="/{e(t["slug"])}" data-cat="{e(t["category"])}">{tile(t)}'
-        f'<h3>{e(t["name"])}</h3><p>{e(t["tagline"])}</p></a>'
+        f'<a class="tool-card" href="/{e(t["slug"])}" data-cat="{e(t["category"])}" data-name="{e(t["name"].lower())}">{tile(t)}'
+        f'<span class="tool-card-text"><b>{e(t["name"])}</b><span>{e(t["tagline"])}</span></span></a>'
         for t in cat["tools"]
+    )
+    popular = "".join(f'<a href="/{s_}">{e(by[s_]["name"])}</a>' for s_ in ["compress-pdf", "merge-pdf", "pdf-to-word", "jpg-to-pdf", "edit-pdf"] if s_ in by)
+    sheets = (
+        '<div class="fan" aria-hidden="true">'
+        '<div class="sheet s1"><span class="kind k-pdf">PDF</span><i></i><i></i><i class="short"></i><i></i><i class="short"></i></div>'
+        '<div class="sheet s2"><span class="kind k-doc">DOCX</span><i></i><i class="short"></i><i></i><i></i></div>'
+        '<div class="sheet s3"><span class="kind k-img">JPG</span><div class="pic"></div></div>'
+        f'<div class="badge-saved">{svg("compress", 16)} 8.4 MB to 2.1 MB</div>'
+        '</div>'
     )
     return f"""
 <section class="hero">
-  <div class="wrap">
-    <h1>Every tool you need for PDFs, in one place</h1>
-    <p class="lead">Merge, split, compress, convert, edit and sign PDFs, all free in your browser. No installation, and your files are deleted automatically.</p>
-    <div class="hero-search"><input id="toolSearch" type="search" placeholder="Search tools, e.g. compress, word, sign…" aria-label="Search tools"></div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <h1>Do more with every PDF.</h1>
+      <p class="lead">Compress, convert, merge, edit and sign documents in seconds. {len(cat["tools"])} tools, free to use, nothing to install.</p>
+      <label class="search">{svg("search", 20)}<input id="toolSearch" type="search" placeholder="Find a tool, e.g. compress or Word" aria-label="Find a tool"></label>
+      <p class="popular"><span>Popular:</span>{popular}</p>
+    </div>
+    {sheets}
   </div>
 </section>
-<section class="wrap">
+<section class="wrap tools-section" id="tools">
   {ad_slot("top", show_ads)}
-  <div class="chips" role="tablist">{chips}</div>
+  <div class="chips" role="group" aria-label="Filter tools">{chips}</div>
   <div class="tool-grid" id="toolGrid">{cards}</div>
-  <p class="empty-search hidden" id="noTools">No tool matches your search.</p>
+  <p class="empty-search hidden" id="noTools">No tool matches that search. Try a shorter word like "pdf" or "image".</p>
 </section>
-<section class="wrap why">
-  <div class="why-card"><b>Private by design</b><p>Files are processed on our own server and deleted automatically within {settings.file_retention_minutes} minutes. We never read or share them.</p></div>
-  <div class="why-card"><b>Fast and free</b><p>Most tools finish in seconds. Free use is supported by ads; Premium removes ads and raises limits.</p></div>
-  <div class="why-card"><b>Works everywhere</b><p>Use it on Windows, Mac, Android or iPhone, in any modern browser.</p></div>
-</section>"""
+<section class="band">
+  <div class="wrap trust">
+    <div>{svg("shield", 28)}<h3>Private by default</h3><p>Files are processed on our own servers and deleted automatically within {settings.file_retention_minutes} minutes. Nobody looks at them.</p></div>
+    <div>{svg("bolt", 28)}<h3>Fast, even for big files</h3><p>Heavy work runs in the background with live progress, so you always know how long is left.</p></div>
+    <div>{svg("devices", 28)}<h3>Works on any device</h3><p>Windows, Mac, Linux, Android or iPhone. All you need is a browser.</p></div>
+  </div>
+</section>
+<section class="wrap cta-wrap"><div class="premium-cta">
+  <div><h2>Sashova Premium</h2><p>No ads, bigger files, more tasks at once. From ₹{settings.premium_monthly_inr} a month.</p></div>
+  <a class="btn light big" href="/pricing">See plans</a>
+</div></section>"""
 
 
 def tool_body(tool: dict, show_ads: bool, available: bool) -> str:
     cat = catalog()
-    steps = "".join(f"<li>{e(s)}</li>" for s in tool.get("steps", []))
+    steps = "".join(f"<li><span>{i}</span><p>{e(s_)}</p></li>" for i, s_ in enumerate(tool.get("steps", []), 1))
     faq = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in tool.get("faq", []))
     related = [t for t in cat["tools"] if t["category"] == tool["category"] and t["slug"] != tool["slug"]][:6]
     rel = "".join(f'<a class="mini-card" href="/{e(t["slug"])}">{tile(t, "sm")}<span>{e(t["name"])}</span></a>' for t in related)
+    cat_name = next((c["name"] for c in cat["categories"] if c["id"] == tool["category"]), "")
     unavailable = "" if available else (
-        '<div class="notice warn">This tool needs an extra program that is not installed on the server yet. Please try again later.</div>')
-    if tool["input"] == "editor":
+        '<div class="notice warn">This tool needs an extra program that isn\'t installed on the server yet. Please try again later.</div>')
+    is_editor = tool["input"] == "editor"
+    if is_editor:
         workspace = (STATIC / "partials" / "editor.html").read_text(encoding="utf-8")
     else:
-        workspace = '<div id="tool-app" class="tool-app"><noscript>Please enable JavaScript to use this tool.</noscript></div>'
+        workspace = '<div id="tool-app" class="workspace"><noscript>Please turn on JavaScript to use this tool.</noscript></div>'
+    side = "" if is_editor else f'<aside class="tool-side">{ad_slot("side", show_ads)}</aside>'
     return f"""
-<section class="tool-hero">
+<section class="tool-head">
   <div class="wrap">
-    {tile(tool, "lg")}
-    <h1>{e(tool["name"])}</h1>
-    <p class="lead">{e(tool["description"])}</p>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/#tools">{e(cat_name)}</a></nav>
+    <div class="tool-title">{tile(tool, "lg")}<div><h1>{e(tool["name"])}</h1><p class="lead">{e(tool["tagline"])}</p></div></div>
   </div>
 </section>
-<section class="wrap tool-layout {'editor-layout' if tool['input'] == 'editor' else ''}">
+<section class="wrap tool-layout{' editor-layout' if is_editor else ''}">
   <div class="tool-main">
     {ad_slot("top", show_ads)}
     {unavailable}
     {workspace}
   </div>
-  {'' if tool['input'] == 'editor' else f'<aside class="tool-side">{ad_slot("side", show_ads)}</aside>'}
+  {side}
 </section>
 <template id="ad-result-tpl">{ad_slot("result", show_ads)}</template>
-<section class="wrap content-block">
-  <div class="howto"><h2>How to use {e(tool["name"])}</h2><ol>{steps}</ol></div>
-  <div class="faq"><h2>Questions</h2>{faq}</div>
+<section class="wrap guide">
+  <div class="howto"><h2>How to use {e(tool["name"])}</h2><ol>{steps}</ol><p class="muted">{e(tool["description"])}</p></div>
+  <div class="faq"><h2>Common questions</h2>{faq}</div>
 </section>
 <section class="wrap related"><h2>Related tools</h2><div class="mini-grid">{rel}</div></section>"""
 
@@ -274,7 +300,7 @@ def pricing_body(user: Any) -> str:
     if pay and not user:
         buttons += '<p class="small muted">You will be asked to log in or sign up first.</p>'
     return f"""
-<section class="tool-hero"><div class="wrap"><h1>Simple pricing</h1><p class="lead">Use every tool for free. Go Premium to remove ads and work with bigger files.</p></div></section>
+<section class="page-head"><div class="wrap"><h1>Plans for everyone</h1><p class="lead">Every tool is free. Premium removes ads and lifts the limits.</p></div></section>
 <section class="wrap pricing">
   <div class="price-card">
     <h2>Free</h2><div class="price">₹0</div>
@@ -288,7 +314,7 @@ def pricing_body(user: Any) -> str:
     <a class="btn ghost block" href="/">Start using tools</a>
   </div>
   <div class="price-card featured">
-    <span class="ribbon">Best value</span>
+    <span class="ribbon">Most popular</span>
     <h2>Premium</h2><div class="price">₹{settings.premium_monthly_inr}<small>/month</small></div>
     <ul>
       <li><b>No ads</b></li>
@@ -396,7 +422,7 @@ def legal_body(kind: str) -> str:
 
 
 def not_found_body() -> str:
-    return """<section class="wrap legal center"><h1>Page not found</h1><p>The page you are looking for does not exist.</p><a class="btn primary" href="/">See all tools</a></section>"""
+    return """<section class="wrap legal center"><p class="big-404">404</p><h1>Page not found</h1><p>The page you are looking for does not exist.</p><a class="btn primary" href="/">See all tools</a></section>"""
 
 
 # ------------------------------------------------------------------ routes
@@ -449,6 +475,8 @@ def register(app: FastAPI, *, current: Callable[[], dict], capabilities: Callabl
             available = not req or bool(caps.get(req))
             scripts = ["editor.js"] if tool["input"] == "editor" else ["tool.js"]
             public_tool = {k: v for k, v in tool.items() if k not in {"faq", "steps", "description"}}
+            follow = [x for x in ["compress-pdf", "merge-pdf", "edit-pdf", "protect-pdf", "pdf-to-word", "sign-pdf"] if x != slug][:4]
+            public_tool["next"] = [{"slug": x, "name": cat["by_slug"][x]["name"], "icon": tile(cat["by_slug"][x], "sm")} for x in follow if x in cat["by_slug"]]
             return render_page(
                 **common, page="tool", tool=public_tool, capabilities={"available": available},
                 title=f"{tool['name']} – free online | {settings.site_name}", description=tool["description"],

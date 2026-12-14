@@ -1,4 +1,4 @@
-"""Site settings for Next Topper Studio.
+"""Site settings for Sashova.
 
 Settings come from environment variables, or from a `.env` file next to this
 file (KEY=value per line). Copy `.env.example` to `.env` and edit it.
@@ -74,7 +74,7 @@ class Plan:
 
 @dataclass(frozen=True)
 class Settings:
-    site_name: str = field(default_factory=lambda: _str("SITE_NAME", "Next Topper Studio"))
+    site_name: str = field(default_factory=lambda: _str("SITE_NAME", "Sashova"))
     public_base_url: str = field(default_factory=lambda: _str("PUBLIC_BASE_URL", "http://localhost:3462").rstrip("/"))
     host: str = field(default_factory=lambda: _str("HOST", "0.0.0.0"))
     port: int = field(default_factory=lambda: _int("PORT", 3462))
@@ -88,7 +88,7 @@ class Settings:
     max_request_mb: int = field(default_factory=lambda: _int("MAX_REQUEST_MB", 0))
     file_retention_minutes: int = field(default_factory=lambda: _int("FILE_RETENTION_MINUTES", 60))
     contact_email: str = field(default_factory=lambda: _str("CONTACT_EMAIL", ""))
-    company_name: str = field(default_factory=lambda: _str("COMPANY_NAME", "Next Topper Studio"))
+    company_name: str = field(default_factory=lambda: _str("COMPANY_NAME", "Sashova"))
 
     # Google AdSense
     adsense_client: str = field(default_factory=lambda: _str("ADSENSE_CLIENT"))  # ca-pub-XXXXXXXXXXXXXXXX

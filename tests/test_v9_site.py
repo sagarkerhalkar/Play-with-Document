@@ -37,7 +37,7 @@ class SiteTests(unittest.TestCase):
     def test_pages_render(self):
         r = self.client.get("/")
         self.assertEqual(r.status_code, 200)
-        self.assertIn("Every tool you need", r.text)
+        self.assertIn("Do more with every PDF", r.text)
         for slug in ("merge-pdf", "compress-pdf", "edit-pdf", "pricing", "privacy", "terms", "refund-policy", "login", "signup"):
             self.assertEqual(self.client.get(f"/{slug}").status_code, 200, slug)
         self.assertEqual(self.client.get("/no-such-page").status_code, 404)

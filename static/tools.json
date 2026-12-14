@@ -81,7 +81,8 @@
      "No. Pages are copied as they are; nothing is re-compressed."
     ]
    ],
-   "action": "Merge PDF"
+   "action": "Merge PDF",
+   "icon": "merge"
   },
   {
    "slug": "split-pdf",
@@ -123,7 +124,8 @@
      "Yes. The order you type is the order in the new PDF."
     ]
    ],
-   "action": "Split PDF"
+   "action": "Split PDF",
+   "icon": "split"
   },
   {
    "slug": "remove-pages",
@@ -163,7 +165,8 @@
      "Your original file is never changed. Only the downloaded copy has pages removed."
     ]
    ],
-   "action": "Remove pages"
+   "action": "Remove pages",
+   "icon": "remove"
   },
   {
    "slug": "rotate-pdf",
@@ -222,7 +225,8 @@
      "No. Rotation only changes the page orientation setting."
     ]
    ],
-   "action": "Rotate PDF"
+   "action": "Rotate PDF",
+   "icon": "rotate"
   },
   {
    "slug": "page-numbers",
@@ -302,7 +306,8 @@
      "Yes. Set First number to any value."
     ]
    ],
-   "action": "Add page numbers"
+   "action": "Add page numbers",
+   "icon": "numbers"
   },
   {
    "slug": "crop-pdf",
@@ -373,7 +378,8 @@
      "Cropping hides the area outside the new page box."
     ]
    ],
-   "action": "Crop PDF"
+   "action": "Crop PDF",
+   "icon": "crop"
   },
   {
    "slug": "compress-pdf",
@@ -439,7 +445,8 @@
      "No. Text and vector graphics stay sharp; only large images are optimized."
     ]
    ],
-   "action": "Compress PDF"
+   "action": "Compress PDF",
+   "icon": "compress"
   },
   {
    "slug": "repair-pdf",
@@ -472,7 +479,8 @@
      "Most structural damage can be fixed. Files with missing data cannot be fully recovered."
     ]
    ],
-   "action": "Repair PDF"
+   "action": "Repair PDF",
+   "icon": "repair"
   },
   {
    "slug": "ocr-pdf",
@@ -554,7 +562,8 @@
      "No. An invisible text layer is added behind the original page image."
     ]
    ],
-   "action": "Run OCR"
+   "action": "Run OCR",
+   "icon": "ocr"
   },
   {
    "slug": "word-to-pdf",
@@ -607,7 +616,8 @@
      "Yes when Microsoft Office or LibreOffice is available on the server. DOCX also has a built-in fallback."
     ]
    ],
-   "action": "Convert to PDF"
+   "action": "Convert to PDF",
+   "icon": "word"
   },
   {
    "slug": "excel-to-pdf",
@@ -660,7 +670,8 @@
      "No. Conversion happens on our server."
     ]
    ],
-   "action": "Convert to PDF"
+   "action": "Convert to PDF",
+   "icon": "excel"
   },
   {
    "slug": "powerpoint-to-pdf",
@@ -713,7 +724,8 @@
      "PDF pages are static, so each slide becomes one page."
     ]
    ],
-   "action": "Convert to PDF"
+   "action": "Convert to PDF",
+   "icon": "ppt"
   },
   {
    "slug": "jpg-to-pdf",
@@ -824,7 +836,8 @@
      "No. Original image data is kept wherever the PDF format allows."
     ]
    ],
-   "action": "Convert to PDF"
+   "action": "Convert to PDF",
+   "icon": "image"
   },
   {
    "slug": "text-to-pdf",
@@ -860,7 +873,8 @@
      "Very long text works; it flows onto as many pages as needed."
     ]
    ],
-   "action": "Create PDF"
+   "action": "Create PDF",
+   "icon": "text"
   },
   {
    "slug": "html-to-pdf",
@@ -902,7 +916,8 @@
      "Text content is converted. Complex layouts may be simplified."
     ]
    ],
-   "action": "Create PDF"
+   "action": "Create PDF",
+   "icon": "code"
   },
   {
    "slug": "pdf-to-word",
@@ -960,7 +975,8 @@
      "Yes. Scanned pages are placed as images so the document looks the same."
     ]
    ],
-   "action": "Convert to Word"
+   "action": "Convert to Word",
+   "icon": "word"
   },
   {
    "slug": "pdf-to-powerpoint",
@@ -1013,7 +1029,8 @@
      "Each slide holds a picture of the page; you can add text and shapes on top."
     ]
    ],
-   "action": "Convert to PowerPoint"
+   "action": "Convert to PowerPoint",
+   "icon": "ppt"
   },
   {
    "slug": "pdf-to-excel",
@@ -1046,7 +1063,8 @@
      "The page text is placed into the sheet line by line instead."
     ]
    ],
-   "action": "Convert to Excel"
+   "action": "Convert to Excel",
+   "icon": "excel"
   },
   {
    "slug": "pdf-to-jpg",
@@ -1155,7 +1173,8 @@
      "300 DPI is sharp enough for printing. Use 200 DPI for smaller files."
     ]
    ],
-   "action": "Convert to images"
+   "action": "Convert to images",
+   "icon": "image"
   },
   {
    "slug": "pdf-to-pdfa",
@@ -1209,7 +1228,8 @@
      "An ISO standard for PDFs meant to be stored and opened reliably for many years."
     ]
    ],
-   "action": "Convert to PDF/A"
+   "action": "Convert to PDF/A",
+   "icon": "archive"
   },
   {
    "slug": "pdf-to-markdown",
@@ -1242,7 +1262,8 @@
      "Run OCR PDF first so the text can be read."
     ]
    ],
-   "action": "Convert to Markdown"
+   "action": "Convert to Markdown",
+   "icon": "markdown"
   },
   {
    "slug": "edit-pdf",
@@ -1268,7 +1289,8 @@
      "Yes. Use Undo, or Reset to go back to the original."
     ]
    ],
-   "action": "Open PDF"
+   "action": "Open PDF",
+   "icon": "edit"
   },
   {
    "slug": "sign-pdf",
@@ -1339,7 +1361,8 @@
      "Yes, use the Edit PDF tool and choose Signature."
     ]
    ],
-   "action": "Sign PDF"
+   "action": "Sign PDF",
+   "icon": "sign"
   },
   {
    "slug": "watermark-pdf",
@@ -1396,7 +1419,8 @@
      "It is drawn onto each page, so it is hard to remove."
     ]
    ],
-   "action": "Add watermark"
+   "action": "Add watermark",
+   "icon": "watermark"
   },
   {
    "slug": "redact-pdf",
@@ -1437,7 +1461,8 @@
     ]
    ],
    "action": "Redact text",
-   "danger": true
+   "danger": true,
+   "icon": "redact"
   },
   {
    "slug": "fill-pdf-form",
@@ -1479,7 +1504,8 @@
      "Run it once with {} and the result lists every field."
     ]
    ],
-   "action": "Fill form"
+   "action": "Fill form",
+   "icon": "form"
   },
   {
    "slug": "protect-pdf",
@@ -1518,7 +1544,8 @@
      "We cannot recover it. Keep it somewhere safe."
     ]
    ],
-   "action": "Protect PDF"
+   "action": "Protect PDF",
+   "icon": "lock"
   },
   {
    "slug": "unlock-pdf",
@@ -1552,7 +1579,8 @@
      "No. We only remove passwords you already know."
     ]
    ],
-   "action": "Unlock PDF"
+   "action": "Unlock PDF",
+   "icon": "unlock"
   },
   {
    "slug": "remove-file-password",
@@ -1586,7 +1614,8 @@
      "PDF, DOCX, XLSX, PPTX, ZIP and 7z."
     ]
    ],
-   "action": "Remove password"
+   "action": "Remove password",
+   "icon": "key"
   },
   {
    "slug": "compare-pdf",
@@ -1613,7 +1642,8 @@
      "No, it compares the text of the two files."
     ]
    ],
-   "action": "Compare PDFs"
+   "action": "Compare PDFs",
+   "icon": "compare"
   },
   {
    "slug": "image-converter",
@@ -1673,7 +1703,8 @@
      "Yes. PNG and BMP keep every pixel; JPG and WEBP use the quality setting."
     ]
    ],
-   "action": "Convert image"
+   "action": "Convert image",
+   "icon": "convert"
   },
   {
    "slug": "compress-video",
@@ -1748,7 +1779,8 @@
      "Roughly the length of the video or less, depending on the server."
     ]
    ],
-   "action": "Compress video"
+   "action": "Compress video",
+   "icon": "video"
   }
  ]
 }

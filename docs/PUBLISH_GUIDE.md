@@ -1,6 +1,6 @@
-# Publish Next Topper Studio on the internet from your Windows PC
+# Publish Sashova on the internet from your Windows PC
 
-This guide puts the app online at your own web address (for example `https://nexttopperstudio.in`). It uses
+This guide puts the app online at your own web address (for example `https://sashova.com`). It uses
 **Cloudflare Tunnel**, which is free, gives you HTTPS automatically, needs no router or port-forwarding changes,
 and keeps your PC's real IP address hidden.
 
@@ -43,8 +43,8 @@ You need: the PC that runs the app, about ₹800–1,000 a year for a domain nam
 Open `D:\play_with_document_v5\.env` in Notepad and set:
 
 ```ini
-PUBLIC_BASE_URL=https://yourdomain.in
-CONTACT_EMAIL=support@yourdomain.in
+PUBLIC_BASE_URL=https://sashova.com
+CONTACT_EMAIL=support@sashova.com
 HOST=127.0.0.1
 PUBLIC_MODE=true
 TRUST_PROXY_HEADERS=true
@@ -56,7 +56,7 @@ PREMIUM_MAX_FILE_MB=95
 PREMIUM_MAX_VIDEO_MB=95
 ```
 
-Save, then restart the app (`STOP_PORT_3462.bat`, then `launch_studio.bat`). Open `https://yourdomain.in` from your phone
+Save, then restart the app (`STOP_PORT_3462.bat`, then `launch_studio.bat`). Open `https://sashova.com` from your phone
 on mobile data to check that it works.
 
 `HOST=127.0.0.1` means only the tunnel can reach the app, so it's no longer open to your network. If you still want to
@@ -97,7 +97,7 @@ Premium users never see ads.
    pricing, contact, terms, privacy and refund pages. They are at `/pricing`, `/contact`, `/terms`, `/privacy` and `/refund-policy`.
 2. In Razorpay, switch to **Test mode**, open *Account & Settings → API keys*, generate keys and put them in `.env`:
    `RAZORPAY_KEY_ID=rzp_test_...` and `RAZORPAY_KEY_SECRET=...`. Restart.
-3. *Account & Settings → Webhooks → Add*: URL `https://yourdomain.in/api/billing/webhook`, events **payment.captured** and
+3. *Account & Settings → Webhooks → Add*: URL `https://sashova.com/api/billing/webhook`, events **payment.captured** and
    **order.paid**, choose a secret and put the same secret in `RAZORPAY_WEBHOOK_SECRET`.
 4. Test: sign up on your site, go to Pricing, pay with a Razorpay test card. Your account should show Premium.
 5. When it works, generate **Live** keys, replace the test keys in `.env`, restart.

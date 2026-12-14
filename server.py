@@ -59,11 +59,11 @@ from pdf_engine import (
     smart_compress_pdf,
 )
 
-APP_NAME = "Next Topper Studio"
+APP_NAME = "Sashova"
 APP_VERSION = "9.0"
 PORT = settings.port
 ROOT = Path(__file__).resolve().parent
-DATA_ROOT = Path(tempfile.gettempdir()) / "nexttopper_studio_v8"
+DATA_ROOT = Path(tempfile.gettempdir()) / "sashova"
 SESSIONS_ROOT = DATA_ROOT / "sessions"
 JOBS_ROOT = DATA_ROOT / "jobs"
 for p in (SESSIONS_ROOT, JOBS_ROOT):
@@ -87,10 +87,10 @@ _sessions: dict[str, dict[str, Any]] = {}
 _jobs: dict[str, dict[str, Any]] = {}
 
 # ------------------------------ PUBLIC SITE GUARD ------------------------------
-VID_COOKIE = "nt_vid"
-SESSION_COOKIE = "nt_session"
+VID_COOKIE = "sv_vid"
+SESSION_COOKIE = "sv_session"
 _VID_RE = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
-_request_ctx: contextvars.ContextVar[dict] = contextvars.ContextVar("nt_request_ctx", default={})
+_request_ctx: contextvars.ContextVar[dict] = contextvars.ContextVar("sv_request_ctx", default={})
 _rate: dict[str, collections.deque] = {}
 _rate_lock = threading.Lock()
 JOB_CREATE_PREFIXES = ("/api/tools/", "/api/compress/")
@@ -2258,7 +2258,7 @@ def _cleanup_loop() -> None:
             pass
 
 
-threading.Thread(target=_cleanup_loop, name="nt-cleanup", daemon=True).start()
+threading.Thread(target=_cleanup_loop, name="sv-cleanup", daemon=True).start()
 
 # Page routes are registered last so /api routes always win.
 web.register(app, current=current_ctx, capabilities=capabilities)

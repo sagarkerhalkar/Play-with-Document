@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions EnableDelayedExpansion
 cd /d "%~dp0"
-title Next Topper Studio 9
+title Sashova
 
 if not exist ".venv\Scripts\python.exe" (
   echo ERROR: The app is not installed yet. Run INSTALL_WINDOWS.bat first.
@@ -23,7 +23,7 @@ REM 1) Already running and healthy? Then do nothing. A busy server can be slow,
 REM    so allow 10 seconds and try 3 times before deciding it is not healthy.
 call :health
 if !HEALTHY!==1 (
-  echo Next Topper Studio is already running on port %PORT%.
+  echo Sashova is already running on port %PORT%.
   exit /b 0
 )
 
@@ -37,7 +37,7 @@ if defined PORTPID (
 )
 
 echo ================================================================
-echo   Next Topper Studio 9 - port %PORT%
+echo   Sashova - port %PORT%
 echo   Logs: %~dp0logs\server.log
 echo ================================================================
 

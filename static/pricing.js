@@ -29,7 +29,7 @@
         description: btn.dataset.plan === 'yearly' ? 'Premium, 1 year' : 'Premium, 1 month',
         order_id: order.order_id,
         prefill: { email: order.email, name: order.user_name || '' },
-        theme: { color: '#1b2fb8' },
+        theme: { color: '#0b6b63' },
         handler: async resp => {
           try {
             await postJSON('/api/billing/verify', resp);

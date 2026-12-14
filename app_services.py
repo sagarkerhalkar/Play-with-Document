@@ -111,7 +111,7 @@ elseif ($Family -eq 'powerpoint') {
 }
 else { throw "Unsupported Microsoft Office family: $Family" }
 '''
-    with tempfile.TemporaryDirectory(prefix="nexttopper_office_") as td:
+    with tempfile.TemporaryDirectory(prefix="sashova_office_") as td:
         ps1 = Path(td) / "convert.ps1"
         ps1.write_text(script, encoding="utf-8-sig")
         output_pdf.parent.mkdir(parents=True, exist_ok=True)
@@ -800,5 +800,5 @@ def compress_video_with_progress(
     }
 
 
-def session_temp_dir(prefix: str = "nexttopper_") -> tempfile.TemporaryDirectory:
+def session_temp_dir(prefix: str = "sashova_") -> tempfile.TemporaryDirectory:
     return tempfile.TemporaryDirectory(prefix=prefix)

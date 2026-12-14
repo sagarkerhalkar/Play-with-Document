@@ -1,4 +1,4 @@
-"""Admin commands for Next Topper Studio.
+"""Admin commands for Sashova.
 
 Run from the app folder with the app's Python, for example:
     .venv\\Scripts\\python.exe manage.py stats

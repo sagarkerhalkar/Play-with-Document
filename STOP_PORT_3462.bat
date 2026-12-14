@@ -10,7 +10,7 @@ if not defined PORTPID (
 echo Port 3462 is currently used by PID %PORTPID%.
 tasklist /FI "PID eq %PORTPID%"
 echo.
-choice /M "Stop this process so Next Topper Studio can use port 3462"
+choice /M "Stop this process so Sashova can use port 3462"
 if errorlevel 2 exit /b 0
 taskkill /PID %PORTPID% /T /F
 if errorlevel 1 (
