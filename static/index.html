@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Next Topper Studio</title>
+  <link rel="stylesheet" href="/static/app.css?v=8.0.0" />
+</head>
+<body>
+  <header class="product-bar">
+    <div class="brand" data-open="home">
+      <div class="brand-mark">NT</div>
+      <div class="brand-copy"><strong>Next Topper Studio</strong><span>Document workspace</span></div>
+    </div>
+    <nav class="top-nav" aria-label="Primary">
+      <button class="nav-tab active" data-open="home">Home</button>
+      <button class="nav-tab" data-open="editor">Edit PDF</button>
+      <button class="nav-tab" data-open="pdf-compress">Compress PDF</button>
+      <button class="nav-tab" data-open="convert">Convert</button>
+      <button class="nav-tab" data-open="organize">Organize</button>
+      <button class="nav-tab" data-open="images">Images</button>
+      <button class="nav-tab" data-open="more">More PDF</button>
+      <button class="nav-tab" data-open="video">Video</button>
+    </nav>
+    <div class="top-status"><span class="status-dot"></span><span>Local engine</span><b>:3462</b></div>
+  </header>
+
+  <main class="app-main">
+    <section id="home" class="view active">
+      <div class="home-head">
+        <div><span class="kicker">NEXT TOPPER STUDIO 8</span><h1>Fast local document tools built for repeated everyday work.</h1><p>Upload → process → download → the same tool resets automatically for your next file. Local/VLAN processing stays on your server.</p></div>
+        <div class="engine-card"><span class="status-dot"></span><div><b>Engine ready</b><small>Port 3462 · local processing</small></div></div>
+      </div>
+      <div class="tool-grid">
+        <button class="tool-card primary-card" data-open="editor"><span class="tool-icon">E</span><div><b>Edit PDF</b><p>Select text directly, add text/images/signatures, highlight, redact, reorder and rotate pages.</p></div><span class="arrow">→</span></button>
+        <button class="tool-card" data-open="pdf-compress"><span class="tool-icon">C</span><div><b>Compress PDF</b><p>Smart high-quality image optimization plus true lossless mode.</p></div><span class="arrow">→</span></button>
+        <button class="tool-card" data-open="convert" data-focus="office"><span class="tool-icon">W</span><div><b>Office → PDF</b><p>Convert Word, Excel and PowerPoint with Microsoft Office, LibreOffice or a built-in DOCX fallback.</p></div><span class="arrow">→</span></button>
+        <button class="tool-card" data-open="convert" data-focus="pdfword"><span class="tool-icon">D</span><div><b>PDF → Word</b><p>Reconstruct editable DOCX while preserving document layout where possible.</p></div><span class="arrow">→</span></button>
+        <button class="tool-card" data-open="convert" data-focus="textpdf"><span class="tool-icon">T</span><div><b>Text → PDF</b><p>Create a clean multipage PDF from pasted text.</p></div><span class="arrow">→</span></button>
+        <button class="tool-card" data-open="organize" data-focus="split"><span class="tool-icon">S</span><div><b>Split PDF</b><p>Extract, duplicate or reorder page ranges such as 1-3,5,8-6.</p></div><span class="arrow">→</span></button>
+        <button class="tool-card" data-open="organize" data-focus="merge"><span class="tool-icon">M</span><div><b>Merge PDFs</b><p>Combine multiple PDF files in your selected order.</p></div><span class="arrow">→</span></button>
+        <button class="tool-card" data-open="images" data-focus="pdfimages"><span class="tool-icon">P</span><div><b>PDF → Images</b><p>Render sharp JPG/PNG pages up to 600 DPI, or extract original embedded images.</p></div><span class="arrow">→</span></button>
+        <button class="tool-card" data-open="images" data-focus="imagespdf"><span class="tool-icon">I</span><div><b>Images → PDF</b><p>Keep original image quality and choose merged PDF or separate PDFs.</p></div><span class="arrow">→</span></button>
+        <button class="tool-card" data-open="images" data-focus="imageconvert"><span class="tool-icon">F</span><div><b>Image Converter</b><p>Convert between PNG, JPEG, WEBP and BMP with quality control.</p></div><span class="arrow">→</span></button>
+        <button class="tool-card" data-open="more" data-focus="rotatepdf"><span class="tool-icon">R</span><div><b>Rotate PDF</b><p>Rotate all pages or only selected page ranges.</p></div><span class="arrow">→</span></button>
+        <button class="tool-card" data-open="more" data-focus="pagenumbers"><span class="tool-icon">#</span><div><b>Page numbers</b><p>Add page numbers with position and starting-number controls.</p></div><span class="arrow">→</span></button>
+        <button class="tool-card" data-open="more" data-focus="watermark"><span class="tool-icon">W</span><div><b>Watermark PDF</b><p>Add a reusable text watermark with opacity and size controls.</p></div><span class="arrow">→</span></button>
+        <button class="tool-card" data-open="more" data-focus="security"><span class="tool-icon">L</span><div><b>Protect / Unlock PDF</b><p>Add a password or remove password protection from your own PDF.</p></div><span class="arrow">→</span></button>
+        <button class="tool-card" data-open="more" data-focus="repair"><span class="tool-icon">+</span><div><b>Repair PDF</b><p>Rebuild and validate the PDF structure locally.</p></div><span class="arrow">→</span></button>
+        <button class="tool-card" data-open="convert" data-focus="ocr"><span class="tool-icon">O</span><div><b>OCR PDF</b><p>Make scanned PDFs searchable while preserving the original page appearance.</p></div><span class="arrow">→</span></button>
+        <button class="tool-card" data-open="more" data-focus="crop"><span class="tool-icon">X</span><div><b>Crop PDF</b><p>Crop selected pages with password support.</p></div><span class="arrow">→</span></button>
+        <button class="tool-card" data-open="more" data-focus="sign"><span class="tool-icon">S</span><div><b>Sign PDF</b><p>Add signatures locally without uploading the document to a cloud service.</p></div><span class="arrow">→</span></button>
+        <button class="tool-card" data-open="more" data-focus="markdown"><span class="tool-icon">MD</span><div><b>PDF → Markdown</b><p>Extract readable Markdown from selectable PDF text.</p></div><span class="arrow">→</span></button>
+        <button class="tool-card" data-open="more" data-focus="fileunlock"><span class="tool-icon">U</span><div><b>Remove File Password</b><p>Known-password removal for PDF, modern Office, ZIP and 7z.</p></div><span class="arrow">→</span></button>
+        <button class="tool-card" data-open="video"><span class="tool-icon">V</span><div><b>Compress Video</b><p>Hardware acceleration when available with real timeline progress and ETA.</p></div><span class="arrow">→</span></button>
+      </div>
+    </section>
+
+    <section id="editor" class="view editor-view">
+      <div id="editorEmpty" class="editor-open-card">
+        <div class="open-copy"><span class="kicker">PROFESSIONAL PDF EDITOR</span><h2>Open a PDF and edit directly on the page.</h2><p>No X/Y coordinate forms. Click selectable text, change it in the inspector, or choose Text, Image or Signature and click where it should go.</p><div class="feature-row"><span>Direct text selection</span><span>Image & signature placement</span><span>Undo & page tools</span></div></div>
+        <div class="editor-open-action"><input id="editorPassword" class="password-input" type="password" placeholder="PDF password (if protected)"><label class="upload-button">Open PDF<input id="editorFile" type="file" accept="application/pdf" hidden></label><div id="editorOpenStatus" class="open-status hidden"><div><span>Uploading</span><b>0%</b></div><i><em style="width:0%"></em></i></div></div>
+      </div>
+
+      <div id="editorWorkspace" class="editor-shell hidden">
+        <div class="editor-commandbar">
+          <div class="document-chip"><span class="doc-badge">PDF</span><div><strong id="editorFilename">document.pdf</strong><small id="editorMeta">0 pages · 0 MB</small></div></div>
+          <div class="command-tools">
+            <button class="command active" data-tool="select" title="Select text"><span>↖</span>Select</button>
+            <button class="command" data-tool="text" title="Add text"><span>T</span>Text</button>
+            <button class="command" data-tool="image" title="Insert image"><span>▧</span>Image</button>
+            <button class="command" data-tool="signature" title="Add signature"><span>⌁</span>Signature</button>
+            <button class="command" data-tool="highlight" title="Highlight"><span>▰</span>Highlight</button>
+            <button class="command" data-tool="redact" title="Redact"><span>■</span>Redact</button>
+          </div>
+          <div class="command-actions">
+            <button class="ghost-btn" id="undoBtn">Undo</button>
+            <button class="ghost-btn" id="resetBtn">Reset</button>
+            <a class="solid-btn" id="editorDownload" href="#">Download PDF</a>
+          </div>
+        </div>
+        <div class="editor-body">
+          <aside class="page-panel">
+            <div class="panel-title"><b>Pages</b><span id="pageCount">0</span></div>
+            <div id="pageList" class="page-list"></div>
+            <div class="page-actions"><button id="rotateLeft">Rotate left</button><button id="rotateRight">Rotate right</button><button id="duplicatePage">Duplicate</button><button id="deletePage">Delete</button></div>
+            <details class="page-order"><summary>Reorder / duplicate pages</summary><input id="pageOrder" placeholder="1-4,6,5"><button id="applyOrder">Apply order</button></details>
+          </aside>
+          <section class="document-stage">
+            <div class="stage-toolbar"><span id="canvasHint">Click text to select and edit</span><div class="zoom-tools"><button data-zoom="fit" class="zoom active">Fit</button><button data-zoom="0.85" class="zoom">85%</button><button data-zoom="1" class="zoom">100%</button><button data-zoom="1.2" class="zoom">120%</button></div></div>
+            <div class="document-scroll">
+              <div id="pdfCanvas" class="pdf-canvas fit">
+                <img id="pageImage" alt="PDF page" draggable="false" />
+                <div id="textLayer" class="text-layer"></div>
+                <div id="placementMarker" class="placement-marker hidden"></div>
+                <div id="pageLoading" class="page-loading hidden"><span></span><b>Loading page…</b></div>
+              </div>
+            </div>
+          </section>
+          <aside class="property-panel">
+            <div class="property-head"><b>Properties</b><span id="inspectorContext">Nothing selected</span></div>
+            <div id="selectPanel" class="property-content">
+              <div class="inspector-empty"><div>↖</div><b>Select text on the PDF</b><p>Only the active page is analyzed, so editing remains fast even on large PDFs.</p></div>
+              <div id="textEditFields" class="hidden">
+                <label>Text<textarea id="selectedText" rows="5"></textarea></label>
+                <div class="field-row"><label>Font size<input id="selectedSize" type="number" min="4" max="96" step="0.5"></label><label>Color<input id="selectedColor" type="color"></label></div>
+                <div id="selectedFont" class="font-note"></div>
+                <button class="solid-btn full" id="applyTextEdit">Apply text change</button>
+              </div>
+            </div>
+            <div id="textPanel" class="property-content hidden"><h3>Add text</h3><p>Choose this tool, click the page, then place the text.</p><label>Text<textarea id="newText" rows="4" placeholder="Type new text"></textarea></label><div class="field-row"><label>Size<input id="newTextSize" type="number" value="14" min="6" max="96"></label><label>Color<input id="newTextColor" type="color" value="#111827"></label></div><div class="field-row"><label>Width %<input id="newTextWidth" type="number" value="45" min="10" max="90"></label><label>Height %<input id="newTextHeight" type="number" value="8" min="3" max="40"></label></div><button class="solid-btn full" id="placeTextBtn">Place text</button></div>
+            <div id="imagePanel" class="property-content hidden"><h3>Insert image</h3><p>Select an image and click its position on the page.</p><label class="mini-upload">Choose PNG / JPG / WEBP<input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp"></label><label>Width <input id="imageWidth" type="range" min="5" max="70" value="25"><span id="imageWidthVal">25%</span></label><button class="solid-btn full" id="placeImageBtn">Place image</button></div>
+            <div id="signaturePanel" class="property-content hidden"><h3>Signature</h3><div class="segmented"><button class="sig-tab active" data-sig="draw">Draw</button><button class="sig-tab" data-sig="upload">Upload</button></div><div id="sigDraw"><canvas id="signatureCanvas" width="520" height="220"></canvas><button class="link-btn" id="clearSignature">Clear</button></div><div id="sigUpload" class="hidden"><label class="mini-upload">Upload signature image<input id="signatureFile" type="file" accept="image/png,image/jpeg,image/webp"></label></div><label>Width <input id="signatureWidth" type="range" min="8" max="55" value="24"><span id="signatureWidthVal">24%</span></label><button class="solid-btn full" id="placeSignatureBtn">Place signature</button></div>
+            <div id="highlightPanel" class="property-content hidden"><h3>Highlight</h3><p>Click a text region on the current page.</p><div id="highlightSelected" class="selected-box">Nothing selected</div><button class="solid-btn full" id="highlightBtn">Highlight selected text</button></div>
+            <div id="redactPanel" class="property-content hidden"><h3>Permanent redaction</h3><div class="warning-box">Redaction permanently removes the selected underlying text. Undo is available before download.</div><div id="redactSelected" class="selected-box">Nothing selected</div><button class="danger-btn full" id="redactBtn">Redact selected text</button></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="pdf-compress" class="view">
+      <div class="workspace-head"><div><span class="kicker">PDF COMPRESSION</span><h2>Choose the quality you actually want.</h2><p>Smart modes keep PDF text and vectors intact and optimize oversized embedded images. Lossless never downsamples, so already-optimized PDFs may shrink very little.</p></div></div>
+      <div class="work-layout">
+        <div class="input-card">
+          <label class="drop-box"><input id="pdfCompressFile" type="file" accept="application/pdf" multiple hidden><span class="drop-symbol">PDF</span><b>Choose one or multiple PDFs</b><small id="pdfCompressName">Select many PDFs or drop them here</small></label>
+          <div class="profile-list">
+            <label class="quality-row"><input type="radio" name="pdfmode" value="high"><div><b>Less compression / Best quality</b><small>260 DPI · JPEG 95 · preserves fine text and images</small></div><span>Best quality</span></label>
+            <label class="quality-row recommended"><input type="radio" name="pdfmode" value="balanced" checked><div><b>Recommended</b><small>220 DPI · JPEG 92 · quality-first everyday compression</small></div><span>Recommended</span></label>
+            <label class="quality-row"><input type="radio" name="pdfmode" value="strong"><div><b>Extreme compression</b><small>170 DPI · JPEG 85 · smaller files with more quality trade-off</small></div><span>Smallest</span></label>
+            <label class="quality-row"><input type="radio" name="pdfmode" value="lossless"><div><b>100% Lossless</b><small>No downsampling or image quality reduction</small></div><span>Exact quality</span></label>
+          </div>
+          <input id="pdfCompressPassword" class="password-input" type="password" placeholder="PDF password (if protected)">
+          <button class="solid-btn large full" id="startPdfCompress">Compress PDF(s)</button>
+        </div>
+        <div class="job-card" id="pdfProgress"><div class="job-empty"><span>0%</span><b>Ready to compress</b><p>Real progress, stage, elapsed time and ETA will stay visible here.</p></div></div>
+      </div>
+    </section>
+
+    <section id="convert" class="view">
+      <div class="workspace-head"><div><span class="kicker">CONVERT</span><h2>Document conversion tools</h2><p>Each converter starts only when you use it. No tab performs heavy work while you browse.</p></div></div>
+      <div class="three-tools">
+        <article class="process-card" data-toolbox="office"><div class="card-number">01</div><h3>Office → PDF</h3><p>One or many Word, Excel or PowerPoint files. Auto tries Microsoft Office, then LibreOffice, then the built-in DOCX fallback so DOCX can still convert locally.</p><input id="officeFile" type="file" accept=".doc,.docx,.xls,.xlsx,.xlsm,.ppt,.pptx,.pptm,.odt,.ods,.odp" multiple><label>Conversion engine<select id="officeEngine"><option value="auto" selected>Auto — best available</option><option value="microsoft">Microsoft Office</option><option value="libreoffice">LibreOffice</option><option value="builtin">Built-in DOCX engine</option></select></label><button class="solid-btn full" id="officeBtn">Convert to PDF</button><div class="mini-job" id="officeProgress"></div></article>
+        <article class="process-card" data-toolbox="pdfword"><div class="card-number">02</div><h3>PDF → Word</h3><p>One or many PDFs. Auto uses layout reconstruction when available, then editable extraction, and automatically uses visual-fidelity Word for scanned/image-only PDFs.</p><input id="pdfWordFile" type="file" accept="application/pdf" multiple><input id="pdfWordPassword" class="password-input" type="password" placeholder="PDF password (if protected)"><label>Conversion mode<select id="pdfWordMode"><option value="auto" selected>Auto — best available</option><option value="layout">Layout reconstruction</option><option value="editable">Editable text/images</option><option value="visual">Visual fidelity — works with scanned PDFs</option></select></label><button class="solid-btn full" id="pdfWordBtn">Convert to Word</button><div class="mini-job" id="pdfWordProgress"></div></article>
+        <article class="process-card" data-toolbox="textpdf"><div class="card-number">03</div><h3>Text → PDF</h3><p>Paste text and create a clean, wrapped multipage PDF.</p><textarea id="textPdfText" rows="8" placeholder="Paste or type text here..."></textarea><button class="solid-btn full" id="textPdfBtn">Create PDF</button><div class="mini-job" id="textPdfProgress"></div></article>
+        <article class="process-card" data-toolbox="pdfppt"><div class="card-number">04</div><h3>PDF → PowerPoint</h3><p>Create one high-fidelity slide per PDF page. Protected PDFs are supported.</p><input id="pdfPptFile" type="file" accept="application/pdf"><input id="pdfPptPassword" class="password-input" type="password" placeholder="PDF password (if protected)"><label>Slide render quality<select id="pdfPptDpi"><option value="150">150 DPI</option><option value="180" selected>180 DPI — recommended</option><option value="240">240 DPI</option></select></label><button class="solid-btn full" id="pdfPptBtn">Convert to PowerPoint</button><div class="mini-job" id="pdfPptProgress"></div></article>
+        <article class="process-card" data-toolbox="pdfexcel"><div class="card-number">05</div><h3>PDF → Excel</h3><p>Extract detected tables or page text into workbook sheets.</p><input id="pdfExcelFile" type="file" accept="application/pdf"><input id="pdfExcelPassword" class="password-input" type="password" placeholder="PDF password (if protected)"><button class="solid-btn full" id="pdfExcelBtn">Convert to Excel</button><div class="mini-job" id="pdfExcelProgress"></div></article>
+        <article class="process-card" data-toolbox="htmlpdf"><div class="card-number">06</div><h3>HTML / Web → PDF</h3><p>Paste HTML or enter an http/https page URL. Chrome/Edge/Chromium is used when available.</p><input id="htmlPdfUrl" placeholder="https://example.com (optional)"><textarea id="htmlPdfText" rows="5" placeholder="Or paste HTML here..."></textarea><button class="solid-btn full" id="htmlPdfBtn">Create PDF</button><div class="mini-job" id="htmlPdfProgress"></div></article>
+        <article class="process-card" data-toolbox="pdfa"><div class="card-number">07</div><h3>PDF → PDF/A</h3><p>Archive conversion through Ghostscript when installed.</p><input id="pdfaFile" type="file" accept="application/pdf"><input id="pdfaPassword" class="password-input" type="password" placeholder="PDF password (if protected)"><label>Archive level<select id="pdfaLevel"><option value="1b">PDF/A-1B</option><option value="2b" selected>PDF/A-2B</option><option value="3b">PDF/A-3B</option></select></label><button class="solid-btn full" id="pdfaBtn">Convert to PDF/A</button><div class="mini-job" id="pdfaProgress"></div></article>
+        <article class="process-card" data-toolbox="ocr"><div class="card-number">08</div><h3>OCR PDF</h3><p>Add an invisible searchable text layer while preserving the original PDF page appearance.</p><input id="ocrFile" type="file" accept="application/pdf"><input id="ocrPassword" class="password-input" type="password" placeholder="PDF password (if protected)"><div class="field-row"><input id="ocrLanguage" value="eng" placeholder="OCR language e.g. eng"><select id="ocrDpi"><option value="180">180 DPI</option><option value="220" selected>220 DPI</option><option value="300">300 DPI</option></select></div><button class="solid-btn full" id="ocrBtn">Run OCR</button><div class="mini-job" id="ocrProgress"></div></article>
+      </div>
+    </section>
+
+    <section id="organize" class="view">
+      <div class="workspace-head"><div><span class="kicker">ORGANIZE</span><h2>Split and combine PDFs</h2><p>Large files run as jobs so the application does not freeze.</p></div></div>
+      <div class="two-tools">
+        <article class="process-card" data-toolbox="split"><div class="card-number">01</div><h3>Split / reorder PDF</h3><p>Examples: 1-3,5 or 3,1,2. Duplicate a page with 1,1,2-4.</p><input id="splitFile" type="file" accept="application/pdf"><input id="splitSpec" value="1" placeholder="1-3,5"><input id="splitPassword" class="password-input" type="password" placeholder="PDF password (if protected)"><button class="solid-btn full" id="splitBtn">Create PDF</button><div class="mini-job" id="splitProgress"></div></article>
+        <article class="process-card" data-toolbox="merge"><div class="card-number">02</div><h3>Merge PDFs</h3><p>Select files in the order you want them combined.</p><input id="mergeFiles" type="file" accept="application/pdf" multiple><input id="mergePassword" class="password-input" type="password" placeholder="Password if protected PDFs share one password"><button class="solid-btn full" id="mergeBtn">Merge PDFs</button><div class="mini-job" id="mergeProgress"></div></article>
+      </div>
+    </section>
+
+    <section id="images" class="view">
+      <div class="workspace-head"><div><span class="kicker">IMAGES</span><h2>PDF and image workflows</h2><p>Export, combine and convert with compact controls.</p></div></div>
+      <div class="three-tools">
+        <article class="process-card wide-options" data-toolbox="pdfimages"><div class="card-number">01</div><h3>PDF → Images</h3><p>High-quality page rendering or original embedded-image extraction. Default page export is 300 DPI JPG at quality 95.</p><input id="imagesFile" type="file" accept="application/pdf"><input id="imagesPassword" class="password-input" type="password" placeholder="PDF password (if protected)"><div class="option-grid"><label>Mode<select id="imagesMode"><option value="pages" selected>Render PDF pages</option><option value="extract">Extract original embedded images</option></select></label><label>Format<select id="imagesFormat"><option value="jpg" selected>JPG</option><option value="png">PNG lossless</option></select></label><label>DPI<select id="imagesDpi"><option value="200">200 DPI</option><option value="300" selected>300 DPI — recommended</option><option value="450">450 DPI</option><option value="600">600 DPI</option></select></label><label>JPG quality<select id="imagesQuality"><option value="90">90</option><option value="95" selected>95 — high</option><option value="100">100 — maximum</option></select></label></div><button class="solid-btn full" id="imagesBtn">Export images</button><div class="mini-job" id="imagesProgress"></div></article>
+        <article class="process-card wide-options" data-toolbox="imagespdf"><div class="card-number">02</div><h3>Images → PDF</h3><p>Convert multiple JPG, PNG or WEBP images. Choose whether to merge them or create a separate PDF for every image.</p><input id="imagesPdfFiles" type="file" accept="image/png,image/jpeg,image/webp" multiple><div class="option-grid"><label>Output<select id="imagesPdfMerge"><option value="true" selected>Merge all images into one PDF</option><option value="false">Create one PDF per image (ZIP)</option></select></label><label>Page size<select id="imagesPdfPageSize"><option value="fit" selected>Fit to image</option><option value="a4">A4</option><option value="letter">US Letter</option></select></label><label>Orientation<select id="imagesPdfOrientation"><option value="auto" selected>Auto</option><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label><label>Margin<select id="imagesPdfMargin"><option value="none" selected>No margin</option><option value="small">Small</option><option value="big">Big</option></select></label><label>Order<select id="imagesPdfOrder"><option value="selected" selected>Selected order</option><option value="name">File name A–Z</option></select></label></div><div class="quality-notice">Original image data is preserved whenever the PDF format supports it — no forced downsampling.</div><button class="solid-btn full" id="imagesPdfBtn">Create PDF</button><div class="mini-job" id="imagesPdfProgress"></div></article>
+        <article class="process-card" data-toolbox="imageconvert"><div class="card-number">03</div><h3>Image Converter</h3><p>PNG, JPEG, WEBP and BMP with quality control.</p><input id="imageConvertFile" type="file" accept="image/*"><div class="field-row"><select id="imageTarget"><option>PNG</option><option>JPEG</option><option>WEBP</option><option>BMP</option></select><label>Quality<input id="imageQuality" type="number" value="95" min="50" max="100"></label></div><button class="solid-btn full" id="imageConvertBtn">Convert image</button><div class="mini-job" id="imageConvertProgress"></div></article>
+      </div>
+    </section>
+
+    <section id="more" class="view">
+      <div class="workspace-head"><div><span class="kicker">MORE PDF TOOLS</span><h2>Everyday PDF actions without leaving the app</h2><p>Remove pages, rotate, number, watermark, protect, unlock and repair PDFs. Each job resets after download so you can immediately process the next file.</p></div></div>
+      <div class="three-tools more-tools">
+        <article class="process-card" data-toolbox="removepages"><div class="card-number">01</div><h3>Remove pages</h3><p>Remove pages using ranges such as 2,5-7.</p><input id="removePagesFile" type="file" accept="application/pdf"><input id="removePagesSpec" placeholder="Example: 2,5-7"><input id="removePagesPassword" class="password-input" type="password" placeholder="PDF password (if protected)"><button class="solid-btn full" id="removePagesBtn">Remove pages</button><div class="mini-job" id="removePagesProgress"></div></article>
+        <article class="process-card" data-toolbox="rotatepdf"><div class="card-number">02</div><h3>Rotate PDF</h3><p>Leave page range blank to rotate every page.</p><input id="rotatePdfFile" type="file" accept="application/pdf"><input id="rotatePdfPassword" class="password-input" type="password" placeholder="PDF password (if protected)"><div class="field-row"><input id="rotatePdfSpec" placeholder="Pages: blank = all"><select id="rotatePdfDegrees"><option value="90">90° clockwise</option><option value="180">180°</option><option value="270">270° clockwise</option></select></div><button class="solid-btn full" id="rotatePdfBtn">Rotate PDF</button><div class="mini-job" id="rotatePdfProgress"></div></article>
+        <article class="process-card" data-toolbox="pagenumbers"><div class="card-number">03</div><h3>Add page numbers</h3><p>Choose position, first number and font size.</p><input id="pageNumbersFile" type="file" accept="application/pdf"><input id="pageNumbersPassword" class="password-input" type="password" placeholder="PDF password (if protected)"><div class="option-grid"><label>Position<select id="pageNumbersPosition"><option value="bottom-center" selected>Bottom center</option><option value="bottom-left">Bottom left</option><option value="bottom-right">Bottom right</option><option value="top-center">Top center</option><option value="top-left">Top left</option><option value="top-right">Top right</option></select></label><label>Start<input id="pageNumbersStart" type="number" value="1" min="1"></label><label>Font size<input id="pageNumbersSize" type="number" value="11" min="7" max="32"></label></div><button class="solid-btn full" id="pageNumbersBtn">Add page numbers</button><div class="mini-job" id="pageNumbersProgress"></div></article>
+        <article class="process-card" data-toolbox="watermark"><div class="card-number">04</div><h3>Watermark PDF</h3><p>Add the same centered text watermark to every page.</p><input id="watermarkFile" type="file" accept="application/pdf"><input id="watermarkPassword" class="password-input" type="password" placeholder="PDF password (if protected)"><input id="watermarkText" placeholder="CONFIDENTIAL"><div class="field-row"><label>Opacity<input id="watermarkOpacity" type="number" value="0.22" min="0.05" max="1" step="0.05"></label><label>Font size<input id="watermarkSize" type="number" value="42" min="12" max="120"></label></div><button class="solid-btn full" id="watermarkBtn">Add watermark</button><div class="mini-job" id="watermarkProgress"></div></article>
+        <article class="process-card" data-toolbox="security"><div class="card-number">05</div><h3>Protect PDF</h3><p>Add password encryption to a PDF.</p><input id="protectFile" type="file" accept="application/pdf"><input id="protectCurrentPassword" class="password-input" type="password" placeholder="Current password (only if already protected)"><input id="protectPassword" type="password" placeholder="New PDF password"><button class="solid-btn full" id="protectBtn">Protect PDF</button><div class="mini-job" id="protectProgress"></div></article>
+        <article class="process-card"><div class="card-number">06</div><h3>Unlock PDF</h3><p>Remove password protection when you know the existing password.</p><input id="unlockFile" type="file" accept="application/pdf"><input id="unlockPassword" type="password" placeholder="Current PDF password"><button class="solid-btn full" id="unlockBtn">Unlock PDF</button><div class="mini-job" id="unlockProgress"></div></article>
+        <article class="process-card" data-toolbox="repair"><div class="card-number">07</div><h3>Repair PDF</h3><p>Rebuild PDF objects, compress structure and validate the result.</p><input id="repairFile" type="file" accept="application/pdf"><input id="repairPassword" class="password-input" type="password" placeholder="PDF password (if protected)"><button class="solid-btn full" id="repairBtn">Repair PDF</button><div class="mini-job" id="repairProgress"></div></article>
+        <article class="process-card" data-toolbox="crop"><div class="card-number">08</div><h3>Crop PDF</h3><p>Crop selected/all pages by percentage from each edge.</p><input id="cropFile" type="file" accept="application/pdf"><input id="cropPassword" class="password-input" type="password" placeholder="PDF password (if protected)"><input id="cropSpec" placeholder="Pages: blank = all"><div class="option-grid"><label>Left %<input id="cropLeft" type="number" value="0" min="0" max="44"></label><label>Top %<input id="cropTop" type="number" value="0" min="0" max="44"></label><label>Right %<input id="cropRight" type="number" value="0" min="0" max="44"></label><label>Bottom %<input id="cropBottom" type="number" value="0" min="0" max="44"></label></div><button class="solid-btn full" id="cropBtn">Crop PDF</button><div class="mini-job" id="cropProgress"></div></article>
+        <article class="process-card" data-toolbox="sign"><div class="card-number">09</div><h3>Sign PDF</h3><p>Place a typed signature. For drawn/image signatures use the full PDF Editor.</p><input id="signFile" type="file" accept="application/pdf"><input id="signPassword" class="password-input" type="password" placeholder="PDF password (if protected)"><input id="signText" placeholder="Signature text"><div class="option-grid"><label>Page<input id="signPage" type="number" value="1" min="1"></label><label>X %<input id="signX" type="number" value="10" min="0" max="95"></label><label>Y %<input id="signY" type="number" value="90" min="5" max="95"></label><label>Size<input id="signSize" type="number" value="24" min="8" max="72"></label></div><button class="solid-btn full" id="signBtn">Sign PDF</button><div class="mini-job" id="signProgress"></div></article>
+        <article class="process-card" data-toolbox="redact"><div class="card-number">10</div><h3>Redact PDF</h3><p>Permanently remove every exact selectable-text match.</p><input id="redactFile" type="file" accept="application/pdf"><input id="redactPassword" class="password-input" type="password" placeholder="PDF password (if protected)"><input id="redactText" placeholder="Text to permanently redact"><button class="danger-btn full" id="redactTextBtn">Redact text</button><div class="mini-job" id="redactTextProgress"></div></article>
+        <article class="process-card" data-toolbox="compare"><div class="card-number">11</div><h3>Compare PDF</h3><p>Compare two PDFs and download a text-difference HTML report.</p><input id="compareLeft" type="file" accept="application/pdf"><input id="compareLeftPassword" class="password-input" type="password" placeholder="First PDF password (if protected)"><input id="compareRight" type="file" accept="application/pdf"><input id="compareRightPassword" class="password-input" type="password" placeholder="Second PDF password (if protected)"><button class="solid-btn full" id="compareBtn">Compare PDFs</button><div class="mini-job" id="compareProgress"></div></article>
+        <article class="process-card" data-toolbox="forms"><div class="card-number">12</div><h3>PDF Forms</h3><p>Inspect/fill AcroForm fields using a field-name JSON map.</p><input id="formsFile" type="file" accept="application/pdf"><input id="formsPassword" class="password-input" type="password" placeholder="PDF password (if protected)"><textarea id="formsValues" rows="5" placeholder='{"Name":"Sagar","Email":"name@example.com"}'></textarea><button class="solid-btn full" id="formsBtn">Fill / inspect form</button><div class="mini-job" id="formsProgress"></div></article>
+        <article class="process-card" data-toolbox="markdown"><div class="card-number">13</div><h3>PDF → Markdown</h3><p>Extract page text into a clean Markdown file.</p><input id="markdownFile" type="file" accept="application/pdf"><input id="markdownPassword" class="password-input" type="password" placeholder="PDF password (if protected)"><button class="solid-btn full" id="markdownBtn">Convert to Markdown</button><div class="mini-job" id="markdownProgress"></div></article>
+        <article class="process-card" data-toolbox="fileunlock"><div class="card-number">14</div><h3>Remove file password</h3><p>Remove a known password from PDF, modern Office, ZIP or 7z. Unknown-password cracking is not performed.</p><input id="fileUnlockFile" type="file" accept=".pdf,.docx,.xlsx,.pptx,.zip,.7z"><input id="fileUnlockPassword" class="password-input" type="password" placeholder="Current file password"><button class="solid-btn full" id="fileUnlockBtn">Remove password</button><div class="mini-job" id="fileUnlockProgress"></div></article>
+      </div>
+    </section>
+
+    <section id="video" class="view">
+      <div class="workspace-head"><div><span class="kicker">VIDEO COMPRESSION</span><h2>Faster encoding with real progress.</h2><p>V8 validates the encoder before use, prefers widely compatible H.264 for High/Balanced modes, falls back safely to CPU, and shows actual timeline progress.</p></div></div>
+      <div class="work-layout">
+        <div class="input-card"><label class="drop-box"><input id="videoCompressFile" type="file" accept="video/*,.mkv,.avi" hidden><span class="drop-symbol">VID</span><b>Choose a video</b><small id="videoCompressName">MP4, MOV, MKV or AVI</small></label><div class="profile-list"><label class="quality-row"><input type="radio" name="videomode" value="high"><div><b>High quality</b><small>H.264 · gentler compression · hardware first, CPU fallback</small></div><span>Quality</span></label><label class="quality-row recommended"><input type="radio" name="videomode" value="balanced" checked><div><b>Balanced</b><small>H.264 compatibility · improved quality target · hardware first</small></div><span>Recommended</span></label><label class="quality-row"><input type="radio" name="videomode" value="smaller"><div><b>Smaller</b><small>HEVC where supported · stronger reduction · CPU fallback</small></div><span>Size</span></label></div><label class="video-resolution">Maximum resolution<select id="videoResolution"><option value="source" selected>Keep source resolution</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option></select></label><button class="solid-btn large full" id="startVideoCompress">Compress video</button></div>
+        <div class="job-card" id="videoProgress"><div class="job-empty"><span>0%</span><b>Ready to encode</b><p>Progress comes from FFmpeg’s actual output timeline.</p></div></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="taskDock" class="task-dock hidden"></div>
+  <div id="toast" class="toast"></div>
+  <script src="/static/app.js?v=8.0.0"></script>
+</body>
+</html>
