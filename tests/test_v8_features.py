@@ -34,7 +34,7 @@ class V8Features(unittest.TestCase):
     def setUpClass(cls): cls.client=TestClient(server.app)
 
     def test_health_v8(self):
-        d=self.client.get('/api/health').json(); self.assertEqual(d['version'],'8.0'); self.assertTrue(d['capabilities']['pdf_password'])
+        d=self.client.get('/api/health').json(); self.assertEqual(d['version'],'9.0'); self.assertTrue(d['capabilities']['pdf_password'])
 
     def test_password_protected_pdf_split_requires_password(self):
         raw=protect(sample_pdf_bytes())

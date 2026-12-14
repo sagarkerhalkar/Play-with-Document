@@ -44,7 +44,7 @@ class V7WorkflowTests(unittest.TestCase):
     def test_health_reports_v7_and_capabilities(self):
         d = self.client.get("/api/health").json()
         self.assertTrue(d["ok"])
-        self.assertEqual(d["version"], "8.0")
+        self.assertEqual(d["version"], "9.0")
         self.assertTrue(d["capabilities"]["builtin_docx_pdf"])
         self.assertTrue(d["capabilities"]["pdf_word_editable"])
 

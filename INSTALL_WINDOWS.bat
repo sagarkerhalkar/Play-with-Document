@@ -2,7 +2,7 @@
 setlocal EnableExtensions
 cd /d "%~dp0"
 echo ================================================================
-echo   Next Topper Studio 8.0 - Windows Setup - Port 3462
+echo   Next Topper Studio 9 - Windows Setup
 echo ================================================================
 
 set "PY="
@@ -44,10 +44,11 @@ if errorlevel 1 echo NOTE: AES ZIP password removal engine unavailable on this P
 python -m pip install "py7zr>=0.22,<1" >nul 2>nul
 if errorlevel 1 echo NOTE: 7z password removal engine unavailable on this Python build.
 
-python -c "import fastapi,uvicorn,pymupdf,PIL,pypdf,imageio_ffmpeg,reportlab,multipart,docx,cryptography,pptx,openpyxl,bs4; print('V8 core dependencies OK')"
+python -c "import fastapi,uvicorn,pymupdf,PIL,pypdf,imageio_ffmpeg,reportlab,multipart,docx,cryptography,pptx,openpyxl,bs4; print('Core dependencies OK')"
 if errorlevel 1 goto :fail
 
 if not exist logs mkdir logs
+if not exist .env copy /y .env.example .env >nul
 echo.
 echo Setup complete.
 echo - App port: 3462
@@ -59,7 +60,7 @@ echo - OCR PDF requires Tesseract OCR installed.
 echo - PDF/A requires Ghostscript installed.
 echo - Known-password removal supports PDF, DOCX/XLSX/PPTX, ZIP and 7z.
 echo.
-echo Run launch_studio.bat
+echo Next: copy .env.example to .env, edit it, then run launch_studio.bat
 pause
 exit /b 0
 

@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import collections
+import contextvars
 import io
 import json
+import secrets
 import csv
 import difflib
 import html as html_lib
@@ -34,6 +37,9 @@ from app_services import (
     convert_pdf_to_docx,
     format_bytes,
 )
+import accounts
+import web
+from site_config import settings
 from pdf_engine import (
     PdfEngineError,
     add_image_overlay,
@@ -54,8 +60,8 @@ from pdf_engine import (
 )
 
 APP_NAME = "Next Topper Studio"
-APP_VERSION = "8.0"
-PORT = 3462
+APP_VERSION = "9.0"
+PORT = settings.port
 ROOT = Path(__file__).resolve().parent
 DATA_ROOT = Path(tempfile.gettempdir()) / "nexttopper_studio_v8"
 SESSIONS_ROOT = DATA_ROOT / "sessions"
@@ -63,7 +69,8 @@ JOBS_ROOT = DATA_ROOT / "jobs"
 for p in (SESSIONS_ROOT, JOBS_ROOT):
     p.mkdir(parents=True, exist_ok=True)
 
-app = FastAPI(title=APP_NAME, version=APP_VERSION)
+_docs = {} if not settings.public_mode else {"docs_url": None, "redoc_url": None, "openapi_url": None}
+app = FastAPI(title=APP_NAME, version=APP_VERSION, **_docs)
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 
 @app.middleware("http")
@@ -78,6 +85,129 @@ async def commercial_security_headers(request: Request, call_next):
 
 _sessions: dict[str, dict[str, Any]] = {}
 _jobs: dict[str, dict[str, Any]] = {}
+
+# ------------------------------ PUBLIC SITE GUARD ------------------------------
+VID_COOKIE = "nt_vid"
+SESSION_COOKIE = "nt_session"
+_VID_RE = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
+_request_ctx: contextvars.ContextVar[dict] = contextvars.ContextVar("nt_request_ctx", default={})
+_rate: dict[str, collections.deque] = {}
+_rate_lock = threading.Lock()
+JOB_CREATE_PREFIXES = ("/api/tools/", "/api/compress/")
+_OWNED_RE = re.compile(r"^/api/(jobs|editor)/([A-Za-z0-9]{8,64})(?:/|$)")
+
+
+def current_ctx() -> dict:
+    ctx = _request_ctx.get()
+    if not ctx:
+        return {"vid": "", "user": None, "plan": settings.free_plan, "ip": ""}
+    return ctx
+
+
+def client_ip(request: Request) -> str:
+    if settings.trust_proxy_headers:
+        for h in ("cf-connecting-ip", "x-real-ip"):
+            v = request.headers.get(h)
+            if v:
+                return v.strip()[:64]
+        xff = request.headers.get("x-forwarded-for")
+        if xff:
+            return xff.split(",")[0].strip()[:64]
+    return request.client.host if request.client else "unknown"
+
+
+def _api_error(status: int, detail: str) -> JSONResponse:
+    return JSONResponse({"detail": detail}, status_code=status, headers={"Cache-Control": "no-store"})
+
+
+def _rate_check(key: str, limit: int, window: float = 3600.0) -> bool:
+    now = time.time()
+    with _rate_lock:
+        q = _rate.setdefault(key, collections.deque())
+        while q and q[0] < now - window:
+            q.popleft()
+        if len(q) >= limit:
+            return False
+        q.append(now)
+        if len(_rate) > 50000:  # keep memory bounded
+            for k in list(_rate)[:10000]:
+                if not _rate[k]:
+                    _rate.pop(k, None)
+        return True
+
+
+def _is_job_create(path: str, method: str) -> bool:
+    return method == "POST" and (path.startswith(JOB_CREATE_PREFIXES) or path == "/api/editor/open")
+
+
+def _same_origin(request: Request) -> bool:
+    origin = request.headers.get("origin")
+    if not origin:
+        return True
+    host = request.headers.get("host", "")
+    return re.sub(r"^https?://", "", origin).rstrip("/").lower() == host.lower()
+
+
+@app.middleware("http")
+async def site_guard(request: Request, call_next):
+    path = request.url.path
+    if path.startswith("/static/"):
+        return await call_next(request)
+    vid = request.cookies.get(VID_COOKIE, "")
+    new_vid = None
+    if not _VID_RE.match(vid):
+        vid = new_vid = secrets.token_urlsafe(18)
+    user = accounts.user_from_session(request.cookies.get(SESSION_COOKIE))
+    plan = accounts.plan_for(user)
+    ip = client_ip(request)
+    ctx = {"vid": vid, "user": user, "plan": plan, "ip": ip, "uploads": 0, "jobs": [],
+           "video": path == "/api/compress/video"}
+    token = _request_ctx.set(ctx)
+    try:
+        m = _OWNED_RE.match(path)
+        if m and m.group(2) != "open":
+            store = _jobs if m.group(1) == "jobs" else _sessions
+            with _lock:
+                item = store.get(m.group(2))
+                owner = item.get("owner") if item else None
+                if item is not None:
+                    item["touched"] = time.time()
+            if owner and owner != vid:
+                return _api_error(404, "Not found. Files are only available in the browser that uploaded them.")
+        if request.method == "POST" and (path.startswith("/api/auth/") or (path.startswith("/api/billing/") and path != "/api/billing/webhook")):
+            if not _same_origin(request):
+                return _api_error(403, "Cross-site request blocked.")
+            if settings.public_mode and not _rate_check(f"auth:{ip}", 20, 600):
+                return _api_error(429, "Too many attempts. Please wait a few minutes and try again.")
+        if _is_job_create(path, request.method):
+            per_file = plan.max_video_mb if ctx["video"] else plan.max_file_mb
+            cap = per_file * 1024 * 1024 * max(1, plan.max_files_per_job) + 2 * 1024 * 1024
+            if settings.max_request_mb:
+                cap = min(cap, settings.max_request_mb * 1024 * 1024)
+            try:
+                length = int(request.headers.get("content-length") or 0)
+            except ValueError:
+                length = 0
+            if length > cap:
+                return _api_error(413, f"Upload is too large for your plan (max {per_file} MB per file). Premium raises the limit.")
+            if settings.public_mode:
+                key = f"user:{user.id}" if user else f"ip:{ip}"
+                if not _rate_check(f"jobs:{key}", plan.jobs_per_hour):
+                    return _api_error(429, f"You have reached {plan.jobs_per_hour} tasks this hour. Please try again later" + ("." if user and user.is_premium else ", or go Premium for higher limits."))
+                with _lock:
+                    active = sum(1 for j in _jobs.values() if j.get("owner") == vid and j.get("state") in {"queued", "running"})
+                if active >= plan.concurrent_jobs:
+                    return _api_error(429, f"Please wait for your current {active} task(s) to finish before starting another.")
+        response = await call_next(request)
+        if ctx["jobs"] and response.status_code >= 400:
+            # The request failed after a job was created (e.g. upload too large): don't leave it "queued".
+            for jid in ctx["jobs"]:
+                set_job(jid, state="error", stage="Failed", error="Upload rejected")
+    finally:
+        _request_ctx.reset(token)
+    if new_vid:
+        response.set_cookie(VID_COOKIE, new_vid, max_age=365 * 86400, httponly=True, samesite="lax", secure=settings.secure_cookies)
+    return response
 _lock = threading.RLock()
 _executor = ThreadPoolExecutor(max_workers=max(2, min(4, (os.cpu_count() or 4) // 2 or 2)))
 
@@ -152,14 +282,31 @@ def _make_plain_pdf(src: Path, dst: Path, password: str = "") -> Path:
 
 
 async def _save_upload(file: UploadFile, dest: Path, chunk_size: int = 8 * 1024 * 1024) -> Path:
+    ctx = current_ctx()
+    plan = ctx.get("plan") or settings.free_plan
+    ctx["uploads"] = ctx.get("uploads", 0) + 1
+    if ctx["uploads"] > plan.max_files_per_job:
+        await file.close()
+        raise HTTPException(413, f"Too many files. Your plan allows {plan.max_files_per_job} files per task.")
+    max_mb = plan.max_video_mb if ctx.get("video") else plan.max_file_mb
+    limit = max_mb * 1024 * 1024
+    written = 0
     dest.parent.mkdir(parents=True, exist_ok=True)
-    with dest.open("wb") as out:
-        while True:
-            chunk = await file.read(chunk_size)
-            if not chunk:
-                break
-            out.write(chunk)
-    await file.close()
+    try:
+        with dest.open("wb") as out:
+            while True:
+                chunk = await file.read(chunk_size)
+                if not chunk:
+                    break
+                written += len(chunk)
+                if written > limit:
+                    raise HTTPException(413, f"{safe_name(file.filename, 'This file')} is larger than {max_mb} MB, the limit for your plan." + ("" if plan.name == "premium" else " Premium raises the limit."))
+                out.write(chunk)
+    except BaseException:
+        dest.unlink(missing_ok=True)
+        raise
+    finally:
+        await file.close()
     return dest
 
 
@@ -257,7 +404,9 @@ def new_job(kind: str, filename: str) -> tuple[str, Path]:
             "eta": None,
             "created_at": time.time(),
             "updated_at": time.time(),
+            "owner": current_ctx().get("vid", ""),
         }
+    current_ctx().setdefault("jobs", []).append(jid)
     return jid, d
 
 
@@ -1280,6 +1429,8 @@ def run_pdfa_job(jid: str, src: Path, dst: Path, level: str='2b', password: str=
 def run_ocr_pdf_job(jid: str, src: Path, dst: Path, language: str='eng', dpi: int=220, password: str='') -> None:
     started=time.time(); cb=_job_progress(jid,started)
     try:
+        if not re.fullmatch(r"[a-z_]{3,10}(\+[a-z_]{3,10}){0,3}", language or ""):
+            raise RuntimeError('Unsupported OCR language code.')
         tess=shutil.which('tesseract')
         if not tess: raise ToolUnavailableError('Tesseract OCR is required. Install Tesseract OCR and restart the app.')
         doc=_open_pdf_doc(src,password); dpi=max(150,min(400,int(dpi))); scale=dpi/72.0; words=0
@@ -1311,6 +1462,8 @@ def run_html_pdf_job(jid: str, html_text: str, url: str, dst: Path) -> None:
     started=time.time(); cb=_job_progress(jid,started)
     try:
         target=''
+        if url.strip() and settings.public_mode:
+            raise RuntimeError('Web address to PDF is turned off on the public site. Paste the HTML code instead.')
         if url.strip():
             if not re.match(r'^https?://',url.strip(),re.I): raise RuntimeError('Web address must start with http:// or https://')
             target=url.strip()
@@ -1325,7 +1478,7 @@ def run_html_pdf_job(jid: str, html_text: str, url: str, dst: Path) -> None:
         # On Windows, use the installed desktop browser for high-fidelity print output.
         # On non-Windows hosts, pasted HTML uses the deterministic built-in fallback
         # to avoid sandbox/headless browser hangs in server environments.
-        if browser and os.name == 'nt':
+        if browser and os.name == 'nt' and not settings.public_mode:
             cb(25,'Rendering with browser engine',None)
             cmd=[browser,'--headless','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--no-sandbox',f'--print-to-pdf={dst}',target]
             try:
@@ -1346,6 +1499,9 @@ def run_html_pdf_job(jid: str, html_text: str, url: str, dst: Path) -> None:
             if line.strip(): story.append(Paragraph(html_lib.escape(line.strip()),styles['BodyText'])); story.append(Spacer(1,6))
         SimpleDocTemplate(str(dst),pagesize=A4).build(story or [Paragraph(' ',styles['BodyText'])]); _finish_job(jid,started,dst,download_name='html.pdf',media_type='application/pdf',message='HTML converted to PDF using compatibility renderer.')
     except Exception as exc:_fail_job(jid,started,exc)
+
+
+MAX_ARCHIVE_UNPACKED = 4 * 1024 * 1024 * 1024
 
 
 def run_remove_file_password_job(jid: str, src: Path, dst: Path, password: str) -> None:
@@ -1369,7 +1525,9 @@ def run_remove_file_password_job(jid: str, src: Path, dst: Path, password: str) 
             try: import pyzipper
             except Exception as exc: raise ToolUnavailableError('Encrypted ZIP password removal requires pyzipper. Run INSTALL_WINDOWS.bat.') from exc
             tmp=dst.parent/'_zip_extract'; tmp.mkdir(exist_ok=True)
-            with pyzipper.AESZipFile(src) as z: z.extractall(tmp,pwd=password.encode())
+            with pyzipper.AESZipFile(src) as z:
+                if sum(i.file_size for i in z.infolist()) > MAX_ARCHIVE_UNPACKED: raise RuntimeError('This archive is too large to unpack safely.')
+                z.extractall(tmp,pwd=password.encode())
             with zipfile.ZipFile(dst,'w',zipfile.ZIP_DEFLATED) as z:
                 for p in tmp.rglob('*'):
                     if p.is_file(): z.write(p,p.relative_to(tmp))
@@ -1378,7 +1536,9 @@ def run_remove_file_password_job(jid: str, src: Path, dst: Path, password: str) 
             try: import py7zr
             except Exception as exc: raise ToolUnavailableError('7z password removal requires py7zr. Run INSTALL_WINDOWS.bat.') from exc
             tmp=dst.parent/'_7z_extract'; tmp.mkdir(exist_ok=True)
-            with py7zr.SevenZipFile(src,mode='r',password=password) as z: z.extractall(tmp)
+            with py7zr.SevenZipFile(src,mode='r',password=password) as z:
+                if (z.archiveinfo().uncompressed or 0) > MAX_ARCHIVE_UNPACKED: raise RuntimeError('This archive is too large to unpack safely.')
+                z.extractall(tmp)
             with py7zr.SevenZipFile(dst,mode='w') as z: z.writeall(tmp,arcname='')
             message='7z password removed and a new unencrypted archive was created.'
         else: raise RuntimeError('Password removal is supported for PDF, modern Office (.docx/.xlsx/.pptx), ZIP and 7z files.')
@@ -1387,13 +1547,24 @@ def run_remove_file_password_job(jid: str, src: Path, dst: Path, password: str) 
     except Exception as exc:_fail_job(jid,started,exc)
 
 # --------------------------------- ROUTES ------------------------------------
-@app.get("/")
-def home():
-    return FileResponse(ROOT / "static" / "index.html")
+_caps_cache: dict[str, Any] = {"at": 0.0, "caps": {}}
+
+
+def capabilities() -> dict:
+    if time.time() - _caps_cache["at"] < 300 and _caps_cache["caps"]:
+        return _caps_cache["caps"]
+    caps = _compute_capabilities()
+    _caps_cache.update(at=time.time(), caps=caps)
+    return caps
 
 
 @app.get("/api/health")
 def health():
+    return {"ok": True, "app": APP_NAME, "version": APP_VERSION, "port": PORT, "workers": _executor._max_workers,
+            "public_mode": settings.public_mode, "capabilities": capabilities()}
+
+
+def _compute_capabilities() -> dict:
     import importlib.util
     ffmpeg_ok = bool(shutil.which("ffmpeg"))
     try:
@@ -1402,8 +1573,6 @@ def health():
     except Exception:
         pass
     return {
-        "ok": True, "app": APP_NAME, "version": APP_VERSION, "port": PORT, "workers": _executor._max_workers,
-        "capabilities": {
             "microsoft_office": bool(os.name == "nt" and (shutil.which("powershell") or shutil.which("pwsh"))),
             "libreoffice": bool(shutil.which("soffice") or shutil.which("libreoffice") or Path(r"C:\Program Files\LibreOffice\program\soffice.exe").exists()),
             "builtin_docx_pdf": True,
@@ -1425,7 +1594,6 @@ def health():
             "zip_password_remove": bool(importlib.util.find_spec("pyzipper")),
             "sevenzip_password_remove": bool(importlib.util.find_spec("py7zr")),
             "ffmpeg": ffmpeg_ok,
-        },
     }
 
 
@@ -1445,7 +1613,8 @@ async def editor_open(file: UploadFile = File(...), password: str = Form("")):
         shutil.rmtree(d, ignore_errors=True)
         raise
     shutil.copy2(source, current)
-    _sessions[sid] = {"dir": str(d), "filename": safe_name(file.filename, "document.pdf"), "password": password, "history": [], "version": 1}
+    _sessions[sid] = {"dir": str(d), "filename": safe_name(file.filename, "document.pdf"), "password": password, "history": [], "version": 1,
+                      "owner": current_ctx().get("vid", ""), "touched": time.time()}
     return editor_info(sid)
 
 
@@ -1506,7 +1675,7 @@ class ReplaceReq(BaseModel):
 
 @app.post("/api/editor/{sid}/replace")
 def editor_replace(sid: str, r: ReplaceReq):
-    m = _sessions[sid]
+    sdir(sid); m = _sessions[sid]
     data = replace_text_rect(current_pdf(sid), r.page-1, r.bbox, r.text, font_size=r.font_size, color=rgb_from_hex(r.color), font_name=font_alias(r.font), origin=r.origin, password=m.get("password", ""))
     apply_bytes(sid, data)
     return editor_info(sid)
@@ -1525,7 +1694,7 @@ class TextReq(BaseModel):
 
 @app.post("/api/editor/{sid}/add-text")
 def editor_add_text(sid: str, r: TextReq):
-    m = _sessions[sid]
+    sdir(sid); m = _sessions[sid]
     pw, ph = page_dimensions(current_pdf(sid), r.page-1, m.get("password", ""))
     data = add_text_box(current_pdf(sid), r.page-1, r.text, r.x*pw, r.y*ph, max(30, pw*r.width_pct/100), max(16, ph*r.height_pct/100), font_size=r.font_size, color=rgb_from_hex(r.color), password=m.get("password", ""))
     apply_bytes(sid, data)
@@ -1534,7 +1703,7 @@ def editor_add_text(sid: str, r: TextReq):
 
 @app.post("/api/editor/{sid}/add-image")
 async def editor_add_image(sid: str, file: UploadFile = File(...), page: int = Form(...), x: float = Form(...), y: float = Form(...), width_pct: float = Form(25)):
-    m = _sessions[sid]
+    sdir(sid); m = _sessions[sid]
     raw = await file.read(); await file.close()
     pw, ph = page_dimensions(current_pdf(sid), page-1, m.get("password", ""))
     width = pw*max(3, min(90, width_pct))/100
@@ -1551,14 +1720,14 @@ class RectReq(BaseModel):
 
 @app.post("/api/editor/{sid}/highlight")
 def editor_highlight(sid: str, r: RectReq):
-    m = _sessions[sid]
+    sdir(sid); m = _sessions[sid]
     apply_bytes(sid, highlight_rect(current_pdf(sid), r.page-1, r.bbox, m.get("password", "")))
     return editor_info(sid)
 
 
 @app.post("/api/editor/{sid}/redact")
 def editor_redact(sid: str, r: RectReq):
-    m = _sessions[sid]
+    sdir(sid); m = _sessions[sid]
     apply_bytes(sid, redact_rect(current_pdf(sid), r.page-1, r.bbox, m.get("password", "")))
     return editor_info(sid)
 
@@ -1570,7 +1739,7 @@ class RotateReq(BaseModel):
 
 @app.post("/api/editor/{sid}/rotate")
 def editor_rotate(sid: str, r: RotateReq):
-    m = _sessions[sid]
+    sdir(sid); m = _sessions[sid]
     apply_bytes(sid, rotate_pages(current_pdf(sid), [r.page-1], r.degrees, m.get("password", "")))
     return editor_info(sid)
 
@@ -1581,7 +1750,7 @@ class ReorderReq(BaseModel):
 
 @app.post("/api/editor/{sid}/reorder")
 def editor_reorder(sid: str, r: ReorderReq):
-    m = _sessions[sid]
+    sdir(sid); m = _sessions[sid]
     info = inspect_pdf(current_pdf(sid), m.get("password", ""))
     apply_bytes(sid, select_pages(current_pdf(sid), parse_page_spec(r.spec, info.pages), m.get("password", "")))
     return editor_info(sid)
@@ -1589,7 +1758,7 @@ def editor_reorder(sid: str, r: ReorderReq):
 
 @app.post("/api/editor/{sid}/undo")
 def editor_undo(sid: str):
-    h = _sessions[sid].get("history", [])
+    sdir(sid); h = _sessions[sid].get("history", [])
     if h:
         p = Path(h.pop())
         shutil.copy2(p, current_pdf(sid))
@@ -1610,7 +1779,7 @@ def editor_reset(sid: str):
 
 @app.get("/api/editor/{sid}/download")
 def editor_download(sid: str):
-    name = f"{Path(_sessions[sid]['filename']).stem}_edited.pdf"
+    sdir(sid); name = f"{Path(_sessions[sid]['filename']).stem}_edited.pdf"
     return FileResponse(current_pdf(sid), media_type="application/pdf", filename=name)
 
 
@@ -1667,6 +1836,7 @@ async def compress_video(
     src = d / f"input{suffix}"
     dst = d / "output.mp4"
     await _save_upload(file, src)
+    _check_video_file(src)
     _submit(jid, run_video_job, src, dst, mode, height_map[resolution])
     return {"job_id": jid}
 
@@ -1678,6 +1848,8 @@ def get_job(jid: str):
             raise HTTPException(404, "Job not found")
         j = dict(_jobs[jid])
     j.pop("output", None)
+    j.pop("owner", None)
+    j.pop("touched", None)
     if "original_size" in j:
         j["original_size_text"] = format_bytes(j["original_size"])
     if "output_size" in j:
@@ -1724,10 +1896,37 @@ async def tool_pdf_images(
     await _save_upload(file,src); _submit(jid,run_pdf_images_job,src,dst,dpi,image_format,quality,output_mode,password); return {"job_id":jid}
 
 
+OFFICE_EXTS = {".doc", ".docx", ".rtf", ".odt", ".xls", ".xlsx", ".ods", ".csv", ".ppt", ".pptx", ".odp"}
+OFFICE_MACRO_EXTS = {".docm", ".dotm", ".xlsm", ".xltm", ".pptm", ".potm"}
+
+
+def _check_office_name(name: str | None) -> None:
+    ext = Path(name or "").suffix.lower()
+    if ext in OFFICE_MACRO_EXTS:
+        if settings.public_mode:
+            raise HTTPException(400, "Macro-enabled Office files are not accepted. Save the file as .docx, .xlsx or .pptx and try again.")
+        return
+    if ext not in OFFICE_EXTS:
+        raise HTTPException(400, f"{safe_name(name or '', 'This file')} is not a supported Word, Excel or PowerPoint file.")
+
+
+_VIDEO_MAGIC = (b"\x1a\x45\xdf\xa3", b"RIFF", b"FLV", b"\x00\x00\x01\xba", b"\x30\x26\xb2\x75")
+
+
+def _check_video_file(path: Path) -> None:
+    with path.open("rb") as fh:
+        head = fh.read(16)
+    ok = head[4:8] in {b"ftyp", b"moov", b"mdat", b"wide", b"free", b"skip"} or head.startswith(_VIDEO_MAGIC) or (len(head) > 0 and head[0] == 0x47)
+    if not ok:
+        path.unlink(missing_ok=True)
+        raise HTTPException(400, "This does not look like a supported video file (MP4, MOV, MKV, WEBM, AVI).")
+
+
 @app.post("/api/tools/office-pdf")
 async def tool_office_pdf(file: UploadFile = File(...), engine: str = Form("auto")):
     if engine not in {"auto", "microsoft", "libreoffice", "builtin"}:
         raise HTTPException(400, "Unknown Office conversion engine")
+    _check_office_name(file.filename)
     jid,d=new_job("office-pdf",safe_name(file.filename,"document.docx")); src=d/safe_name(file.filename,"input.docx"); dst=d/f"{src.stem}.pdf"
     await _save_upload(file,src); _submit(jid,run_office_pdf_job,src,dst,engine); return {"job_id":jid}
 
@@ -1740,6 +1939,8 @@ async def tool_office_pdf_batch(files: list[UploadFile] = File(...), engine: str
         raise HTTPException(400, "Maximum 50 Office documents per batch.")
     if engine not in {"auto", "microsoft", "libreoffice", "builtin"}:
         raise HTTPException(400, "Unknown Office conversion engine")
+    for f in files:
+        _check_office_name(f.filename)
     jid,d=new_job("office-pdf-batch",f"{len(files)} Office documents")
     in_dir=d/"input"; out_dir=d/"output"; in_dir.mkdir(parents=True,exist_ok=True)
     paths=[]
@@ -1921,6 +2122,149 @@ def tool_error(_: Request, exc: ToolUnavailableError):
     return JSONResponse({"detail": str(exc)}, status_code=503)
 
 
+# ------------------------------ ACCOUNTS & BILLING ------------------------------
+class SignupReq(BaseModel):
+    email: str
+    password: str
+    name: str = ""
+
+
+class LoginReq(BaseModel):
+    email: str
+    password: str
+
+
+class PasswordReq(BaseModel):
+    current: str
+    new: str
+
+
+class OrderReq(BaseModel):
+    plan: str
+
+
+class VerifyReq(BaseModel):
+    razorpay_order_id: str
+    razorpay_payment_id: str
+    razorpay_signature: str
+
+
+def _login_response(user: accounts.User) -> JSONResponse:
+    token = accounts.create_session(user)
+    resp = JSONResponse({"ok": True, "user": user.public()})
+    resp.set_cookie(SESSION_COOKIE, token, max_age=accounts.SESSION_DAYS * 86400, httponly=True, samesite="lax", secure=settings.secure_cookies)
+    return resp
+
+
+def _require_user() -> accounts.User:
+    user = current_ctx().get("user")
+    if not user:
+        raise HTTPException(401, "Please log in first.")
+    return user
+
+
+@app.exception_handler(accounts.AuthError)
+def auth_error(_: Request, exc: accounts.AuthError):
+    return JSONResponse({"detail": str(exc)}, status_code=400)
+
+
+@app.post("/api/auth/signup")
+def auth_signup(r: SignupReq):
+    return _login_response(accounts.create_user(r.email, r.password, r.name))
+
+
+@app.post("/api/auth/login")
+def auth_login(r: LoginReq):
+    return _login_response(accounts.authenticate(r.email, r.password))
+
+
+@app.post("/api/auth/logout")
+def auth_logout(request: Request):
+    accounts.delete_session(request.cookies.get(SESSION_COOKIE))
+    resp = JSONResponse({"ok": True})
+    resp.delete_cookie(SESSION_COOKIE)
+    return resp
+
+
+@app.get("/api/auth/me")
+def auth_me():
+    ctx = current_ctx()
+    user, plan = ctx.get("user"), ctx.get("plan") or settings.free_plan
+    return {"user": user.public() if user else None, "plan": plan.name}
+
+
+@app.post("/api/auth/change-password")
+def auth_change_password(r: PasswordReq):
+    accounts.change_password(_require_user(), r.current, r.new)
+    resp = JSONResponse({"ok": True})
+    resp.delete_cookie(SESSION_COOKIE)
+    return resp
+
+
+@app.post("/api/billing/order")
+def billing_order(r: OrderReq):
+    user = _require_user()
+    order = accounts.create_order(user, r.plan)
+    order.update({"name": settings.site_name, "email": user.email, "user_name": user.name})
+    return order
+
+
+@app.post("/api/billing/verify")
+def billing_verify(r: VerifyReq):
+    until = accounts.verify_checkout(_require_user(), r.razorpay_order_id, r.razorpay_payment_id, r.razorpay_signature)
+    return {"ok": True, "premium_until": until}
+
+
+@app.post("/api/billing/webhook")
+async def billing_webhook(request: Request):
+    raw = await request.body()
+    try:
+        accounts.handle_webhook(raw, request.headers.get("x-razorpay-signature", ""))
+    except accounts.AuthError as exc:
+        return JSONResponse({"detail": str(exc)}, status_code=400)
+    return {"ok": True}
+
+
+# ------------------------------ CLEANUP ------------------------------
+def _cleanup_loop() -> None:
+    while True:
+        time.sleep(300)
+        try:
+            cutoff = time.time() - settings.file_retention_minutes * 60
+            stale_jobs, stale_sessions = [], []
+            with _lock:
+                for jid, j in list(_jobs.items()):
+                    last = max(j.get("updated_at", 0), j.get("touched", 0))
+                    running = j.get("state") in {"queued", "running"}
+                    if (not running and last < cutoff) or last < time.time() - 12 * 3600:
+                        stale_jobs.append(jid); _jobs.pop(jid, None)
+                for sid, m in list(_sessions.items()):
+                    if m.get("touched", 0) < cutoff:
+                        stale_sessions.append(m.get("dir")); _sessions.pop(sid, None)
+            for jid in stale_jobs:
+                shutil.rmtree(JOBS_ROOT / jid, ignore_errors=True)
+            for d in stale_sessions:
+                if d:
+                    shutil.rmtree(d, ignore_errors=True)
+            # orphan folders (e.g. from a previous run)
+            for root in (JOBS_ROOT, SESSIONS_ROOT):
+                for p in root.iterdir():
+                    try:
+                        if p.name not in _jobs and p.name not in _sessions and p.stat().st_mtime < cutoff:
+                            shutil.rmtree(p, ignore_errors=True)
+                    except Exception:
+                        pass
+        except Exception:
+            pass
+
+
+threading.Thread(target=_cleanup_loop, name="nt-cleanup", daemon=True).start()
+
+# Page routes are registered last so /api routes always win.
+web.register(app, current=current_ctx, capabilities=capabilities)
+
+
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("server:app", host="0.0.0.0", port=PORT, reload=False, workers=1, access_log=False)
+    uvicorn.run(app, host=settings.host, port=settings.port, reload=False, workers=1, access_log=False,
+                proxy_headers=settings.trust_proxy_headers, forwarded_allow_ips="127.0.0.1" if settings.trust_proxy_headers else None)

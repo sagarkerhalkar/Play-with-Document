@@ -1,0 +1,1754 @@
+{
+ "categories": [
+  {
+   "id": "organize",
+   "name": "Organize PDF"
+  },
+  {
+   "id": "optimize",
+   "name": "Optimize"
+  },
+  {
+   "id": "convert-to",
+   "name": "Convert to PDF"
+  },
+  {
+   "id": "convert-from",
+   "name": "Convert from PDF"
+  },
+  {
+   "id": "edit",
+   "name": "Edit & sign"
+  },
+  {
+   "id": "security",
+   "name": "PDF security"
+  },
+  {
+   "id": "media",
+   "name": "Images & video"
+  }
+ ],
+ "featured": [
+  "merge-pdf",
+  "split-pdf",
+  "compress-pdf",
+  "pdf-to-word",
+  "word-to-pdf",
+  "edit-pdf",
+  "jpg-to-pdf",
+  "pdf-to-jpg",
+  "sign-pdf",
+  "protect-pdf",
+  "unlock-pdf",
+  "compress-video"
+ ],
+ "tools": [
+  {
+   "slug": "merge-pdf",
+   "name": "Merge PDF",
+   "category": "organize",
+   "glyph": "MRG",
+   "tagline": "Combine several PDFs into one file, in the order you choose.",
+   "description": "Merge PDF files online for free. Combine multiple PDFs into one document in the order you want.",
+   "input": "files",
+   "accept": ".pdf,application/pdf",
+   "multiple": true,
+   "minFiles": 2,
+   "kind": "pdf",
+   "fields": [
+    {
+     "name": "password",
+     "label": "Password (if all protected PDFs share one)",
+     "type": "password"
+    }
+   ],
+   "endpoint": "/api/tools/merge",
+   "filesField": "files",
+   "reorder": true,
+   "steps": [
+    "Select two or more PDF files.",
+    "Drag the list into the order you want.",
+    "Click Merge PDF and download the combined file."
+   ],
+   "faq": [
+    [
+     "Is there a limit on how many PDFs I can merge?",
+     "Free users can merge up to the per-job file limit shown on the upload screen. Premium raises the limit."
+    ],
+    [
+     "Will the quality change?",
+     "No. Pages are copied as they are; nothing is re-compressed."
+    ]
+   ],
+   "action": "Merge PDF"
+  },
+  {
+   "slug": "split-pdf",
+   "name": "Split PDF",
+   "category": "organize",
+   "glyph": "SPL",
+   "tagline": "Pull out the pages you need into a new PDF.",
+   "description": "Split a PDF online. Extract page ranges such as 1-3,5 into a new PDF file in seconds.",
+   "input": "files",
+   "accept": ".pdf,application/pdf",
+   "multiple": false,
+   "minFiles": 1,
+   "kind": "pdf",
+   "fields": [
+    {
+     "name": "spec",
+     "label": "Pages to keep",
+     "type": "text",
+     "default": "1",
+     "required": true,
+     "placeholder": "e.g. 1-3,5,8",
+     "help": "Use commas and ranges. 3,1,2 reorders pages; 1,1 duplicates a page."
+    },
+    {
+     "name": "password",
+     "label": "PDF password (only if the file is protected)",
+     "type": "password"
+    }
+   ],
+   "endpoint": "/api/tools/split",
+   "steps": [
+    "Select a PDF.",
+    "Type the pages you want, for example 1-3,5.",
+    "Click Split PDF and download the new file."
+   ],
+   "faq": [
+    [
+     "Can I reorder pages while splitting?",
+     "Yes. The order you type is the order in the new PDF."
+    ]
+   ],
+   "action": "Split PDF"
+  },
+  {
+   "slug": "remove-pages",
+   "name": "Remove pages",
+   "category": "organize",
+   "glyph": "DEL",
+   "tagline": "Delete unwanted pages from a PDF.",
+   "description": "Remove pages from a PDF online. Delete single pages or ranges and download a clean PDF.",
+   "input": "files",
+   "accept": ".pdf,application/pdf",
+   "multiple": false,
+   "minFiles": 1,
+   "kind": "pdf",
+   "fields": [
+    {
+     "name": "spec",
+     "label": "Pages to remove",
+     "type": "text",
+     "required": true,
+     "placeholder": "e.g. 2,5-7"
+    },
+    {
+     "name": "password",
+     "label": "PDF password (only if the file is protected)",
+     "type": "password"
+    }
+   ],
+   "endpoint": "/api/tools/remove-pages",
+   "steps": [
+    "Select a PDF.",
+    "Type the pages to delete, for example 2,5-7.",
+    "Click Remove pages and download the result."
+   ],
+   "faq": [
+    [
+     "Can I undo it?",
+     "Your original file is never changed. Only the downloaded copy has pages removed."
+    ]
+   ],
+   "action": "Remove pages"
+  },
+  {
+   "slug": "rotate-pdf",
+   "name": "Rotate PDF",
+   "category": "organize",
+   "glyph": "ROT",
+   "tagline": "Turn all pages, or only some, the right way up.",
+   "description": "Rotate PDF pages online. Rotate every page or selected pages by 90, 180 or 270 degrees.",
+   "input": "files",
+   "accept": ".pdf,application/pdf",
+   "multiple": false,
+   "minFiles": 1,
+   "kind": "pdf",
+   "fields": [
+    {
+     "name": "degrees",
+     "label": "Rotation",
+     "type": "select",
+     "default": "90",
+     "options": [
+      {
+       "value": "90",
+       "label": "90° clockwise"
+      },
+      {
+       "value": "180",
+       "label": "180°"
+      },
+      {
+       "value": "270",
+       "label": "90° anticlockwise"
+      }
+     ]
+    },
+    {
+     "name": "spec",
+     "label": "Pages (leave blank for all pages)",
+     "type": "text",
+     "placeholder": "e.g. 1-3,5"
+    },
+    {
+     "name": "password",
+     "label": "PDF password (only if the file is protected)",
+     "type": "password"
+    }
+   ],
+   "endpoint": "/api/tools/rotate-pdf",
+   "steps": [
+    "Select a PDF.",
+    "Choose the rotation and, if needed, which pages.",
+    "Click Rotate PDF and download."
+   ],
+   "faq": [
+    [
+     "Does rotating reduce quality?",
+     "No. Rotation only changes the page orientation setting."
+    ]
+   ],
+   "action": "Rotate PDF"
+  },
+  {
+   "slug": "page-numbers",
+   "name": "Add page numbers",
+   "category": "organize",
+   "glyph": "123",
+   "tagline": "Number your pages with your choice of position and size.",
+   "description": "Add page numbers to a PDF online. Choose the position, starting number and font size.",
+   "input": "files",
+   "accept": ".pdf,application/pdf",
+   "multiple": false,
+   "minFiles": 1,
+   "kind": "pdf",
+   "fields": [
+    {
+     "name": "position",
+     "label": "Position",
+     "type": "select",
+     "default": "bottom-center",
+     "options": [
+      {
+       "value": "bottom-center",
+       "label": "Bottom center"
+      },
+      {
+       "value": "bottom-left",
+       "label": "Bottom left"
+      },
+      {
+       "value": "bottom-right",
+       "label": "Bottom right"
+      },
+      {
+       "value": "top-center",
+       "label": "Top center"
+      },
+      {
+       "value": "top-left",
+       "label": "Top left"
+      },
+      {
+       "value": "top-right",
+       "label": "Top right"
+      }
+     ]
+    },
+    {
+     "name": "start_number",
+     "label": "First number",
+     "type": "number",
+     "default": 1,
+     "min": 1
+    },
+    {
+     "name": "font_size",
+     "label": "Font size",
+     "type": "number",
+     "default": 11,
+     "min": 7,
+     "max": 32
+    },
+    {
+     "name": "password",
+     "label": "PDF password (only if the file is protected)",
+     "type": "password"
+    }
+   ],
+   "endpoint": "/api/tools/page-numbers",
+   "steps": [
+    "Select a PDF.",
+    "Pick where the numbers go and the first number.",
+    "Click Add page numbers and download."
+   ],
+   "faq": [
+    [
+     "Can numbering start at a number other than 1?",
+     "Yes. Set First number to any value."
+    ]
+   ],
+   "action": "Add page numbers"
+  },
+  {
+   "slug": "crop-pdf",
+   "name": "Crop PDF",
+   "category": "organize",
+   "glyph": "CRP",
+   "tagline": "Trim margins from every page or selected pages.",
+   "description": "Crop PDF pages online. Trim a percentage from each edge of all pages or selected pages.",
+   "input": "files",
+   "accept": ".pdf,application/pdf",
+   "multiple": false,
+   "minFiles": 1,
+   "kind": "pdf",
+   "fields": [
+    {
+     "name": "left",
+     "label": "Left %",
+     "type": "number",
+     "default": 0,
+     "min": 0,
+     "max": 44
+    },
+    {
+     "name": "top",
+     "label": "Top %",
+     "type": "number",
+     "default": 0,
+     "min": 0,
+     "max": 44
+    },
+    {
+     "name": "right",
+     "label": "Right %",
+     "type": "number",
+     "default": 0,
+     "min": 0,
+     "max": 44
+    },
+    {
+     "name": "bottom",
+     "label": "Bottom %",
+     "type": "number",
+     "default": 0,
+     "min": 0,
+     "max": 44
+    },
+    {
+     "name": "spec",
+     "label": "Pages (leave blank for all pages)",
+     "type": "text",
+     "placeholder": "e.g. 1-3,5"
+    },
+    {
+     "name": "password",
+     "label": "PDF password (only if the file is protected)",
+     "type": "password"
+    }
+   ],
+   "endpoint": "/api/tools/crop-pdf",
+   "steps": [
+    "Select a PDF.",
+    "Enter how much to trim from each edge.",
+    "Click Crop PDF and download."
+   ],
+   "faq": [
+    [
+     "Is cropped content deleted?",
+     "Cropping hides the area outside the new page box."
+    ]
+   ],
+   "action": "Crop PDF"
+  },
+  {
+   "slug": "compress-pdf",
+   "name": "Compress PDF",
+   "category": "optimize",
+   "glyph": "ZIP",
+   "tagline": "Make PDFs smaller while keeping them sharp.",
+   "description": "Compress PDF files online. Reduce PDF size with high quality, balanced, strong or lossless modes.",
+   "input": "files",
+   "accept": ".pdf,application/pdf",
+   "multiple": true,
+   "minFiles": 1,
+   "kind": "pdf",
+   "fields": [
+    {
+     "name": "mode",
+     "label": "Compression level",
+     "type": "cards",
+     "default": "balanced",
+     "options": [
+      {
+       "value": "high",
+       "label": "Light",
+       "hint": "Best quality, smaller saving"
+      },
+      {
+       "value": "balanced",
+       "label": "Recommended",
+       "hint": "Good quality, good saving"
+      },
+      {
+       "value": "strong",
+       "label": "Strong",
+       "hint": "Smallest file, lower image quality"
+      },
+      {
+       "value": "lossless",
+       "label": "Lossless",
+       "hint": "No quality change at all"
+      }
+     ]
+    },
+    {
+     "name": "password",
+     "label": "PDF password (only if the file is protected)",
+     "type": "password"
+    }
+   ],
+   "endpoint": "/api/compress/pdf",
+   "batchEndpoint": "/api/compress/pdf-batch",
+   "steps": [
+    "Select one or more PDFs.",
+    "Choose a compression level.",
+    "Click Compress PDF and download the smaller file."
+   ],
+   "faq": [
+    [
+     "Why did my PDF barely shrink?",
+     "Some PDFs are already optimized. Try Strong for a bigger saving."
+    ],
+    [
+     "Does compression change text?",
+     "No. Text and vector graphics stay sharp; only large images are optimized."
+    ]
+   ],
+   "action": "Compress PDF"
+  },
+  {
+   "slug": "repair-pdf",
+   "name": "Repair PDF",
+   "category": "optimize",
+   "glyph": "FIX",
+   "tagline": "Rebuild a damaged or broken PDF.",
+   "description": "Repair a damaged PDF online. Rebuild the file structure so it opens correctly again.",
+   "input": "files",
+   "accept": ".pdf,application/pdf",
+   "multiple": false,
+   "minFiles": 1,
+   "kind": "pdf",
+   "fields": [
+    {
+     "name": "password",
+     "label": "PDF password (only if the file is protected)",
+     "type": "password"
+    }
+   ],
+   "endpoint": "/api/tools/repair-pdf",
+   "steps": [
+    "Select the damaged PDF.",
+    "Click Repair PDF.",
+    "Download the rebuilt file."
+   ],
+   "faq": [
+    [
+     "Can every PDF be repaired?",
+     "Most structural damage can be fixed. Files with missing data cannot be fully recovered."
+    ]
+   ],
+   "action": "Repair PDF"
+  },
+  {
+   "slug": "ocr-pdf",
+   "name": "OCR PDF",
+   "category": "optimize",
+   "glyph": "OCR",
+   "tagline": "Make scanned PDFs searchable and selectable.",
+   "description": "OCR PDF online. Turn scanned PDFs into searchable PDFs while keeping the original look.",
+   "input": "files",
+   "accept": ".pdf,application/pdf",
+   "multiple": false,
+   "minFiles": 1,
+   "kind": "pdf",
+   "fields": [
+    {
+     "name": "language",
+     "label": "Document language",
+     "type": "select",
+     "default": "eng",
+     "options": [
+      {
+       "value": "eng",
+       "label": "English"
+      },
+      {
+       "value": "hin",
+       "label": "Hindi"
+      },
+      {
+       "value": "mar",
+       "label": "Marathi"
+      },
+      {
+       "value": "eng+hin",
+       "label": "English + Hindi"
+      },
+      {
+       "value": "eng+mar",
+       "label": "English + Marathi"
+      }
+     ]
+    },
+    {
+     "name": "dpi",
+     "label": "Scan quality",
+     "type": "select",
+     "default": "220",
+     "options": [
+      {
+       "value": "180",
+       "label": "Fast (180 DPI)"
+      },
+      {
+       "value": "220",
+       "label": "Recommended (220 DPI)"
+      },
+      {
+       "value": "300",
+       "label": "Best (300 DPI)"
+      }
+     ]
+    },
+    {
+     "name": "password",
+     "label": "PDF password (only if the file is protected)",
+     "type": "password"
+    }
+   ],
+   "endpoint": "/api/tools/ocr-pdf",
+   "requires": "ocr",
+   "steps": [
+    "Select a scanned PDF.",
+    "Choose the document language.",
+    "Click OCR PDF and download the searchable file."
+   ],
+   "faq": [
+    [
+     "Will the PDF look different?",
+     "No. An invisible text layer is added behind the original page image."
+    ]
+   ],
+   "action": "Run OCR"
+  },
+  {
+   "slug": "word-to-pdf",
+   "name": "Word to PDF",
+   "category": "convert-to",
+   "glyph": "W",
+   "tagline": "Turn DOC and DOCX files into PDFs.",
+   "description": "Convert Word to PDF online. Turn DOC and DOCX documents into PDF files that look the same everywhere.",
+   "input": "files",
+   "accept": ".doc,.docx,.rtf,.odt",
+   "multiple": true,
+   "minFiles": 1,
+   "kind": "office",
+   "fields": [
+    {
+     "name": "engine",
+     "label": "Conversion engine",
+     "type": "select",
+     "default": "auto",
+     "options": [
+      {
+       "value": "auto",
+       "label": "Auto (best available)"
+      },
+      {
+       "value": "microsoft",
+       "label": "Microsoft Office"
+      },
+      {
+       "value": "libreoffice",
+       "label": "LibreOffice"
+      },
+      {
+       "value": "builtin",
+       "label": "Built-in (DOCX only)"
+      }
+     ]
+    }
+   ],
+   "endpoint": "/api/tools/office-pdf",
+   "batchEndpoint": "/api/tools/office-pdf-batch",
+   "steps": [
+    "Select one or more Word files.",
+    "Click Convert to PDF.",
+    "Download your PDF (or a ZIP for several files)."
+   ],
+   "faq": [
+    [
+     "Will fonts and layout be kept?",
+     "Yes when Microsoft Office or LibreOffice is available on the server. DOCX also has a built-in fallback."
+    ]
+   ],
+   "action": "Convert to PDF"
+  },
+  {
+   "slug": "excel-to-pdf",
+   "name": "Excel to PDF",
+   "category": "convert-to",
+   "glyph": "X",
+   "tagline": "Turn spreadsheets into easy-to-share PDFs.",
+   "description": "Convert Excel to PDF online. Turn XLS and XLSX spreadsheets into PDF files.",
+   "input": "files",
+   "accept": ".xls,.xlsx,.ods,.csv",
+   "multiple": true,
+   "minFiles": 1,
+   "kind": "office",
+   "fields": [
+    {
+     "name": "engine",
+     "label": "Conversion engine",
+     "type": "select",
+     "default": "auto",
+     "options": [
+      {
+       "value": "auto",
+       "label": "Auto (best available)"
+      },
+      {
+       "value": "microsoft",
+       "label": "Microsoft Office"
+      },
+      {
+       "value": "libreoffice",
+       "label": "LibreOffice"
+      },
+      {
+       "value": "builtin",
+       "label": "Built-in (DOCX only)"
+      }
+     ]
+    }
+   ],
+   "endpoint": "/api/tools/office-pdf",
+   "batchEndpoint": "/api/tools/office-pdf-batch",
+   "steps": [
+    "Select one or more Excel files.",
+    "Click Convert to PDF.",
+    "Download the PDF."
+   ],
+   "faq": [
+    [
+     "Do I need Excel installed?",
+     "No. Conversion happens on our server."
+    ]
+   ],
+   "action": "Convert to PDF"
+  },
+  {
+   "slug": "powerpoint-to-pdf",
+   "name": "PowerPoint to PDF",
+   "category": "convert-to",
+   "glyph": "P",
+   "tagline": "Turn slide decks into PDFs.",
+   "description": "Convert PowerPoint to PDF online. Turn PPT and PPTX presentations into PDF files.",
+   "input": "files",
+   "accept": ".ppt,.pptx,.odp",
+   "multiple": true,
+   "minFiles": 1,
+   "kind": "office",
+   "fields": [
+    {
+     "name": "engine",
+     "label": "Conversion engine",
+     "type": "select",
+     "default": "auto",
+     "options": [
+      {
+       "value": "auto",
+       "label": "Auto (best available)"
+      },
+      {
+       "value": "microsoft",
+       "label": "Microsoft Office"
+      },
+      {
+       "value": "libreoffice",
+       "label": "LibreOffice"
+      },
+      {
+       "value": "builtin",
+       "label": "Built-in (DOCX only)"
+      }
+     ]
+    }
+   ],
+   "endpoint": "/api/tools/office-pdf",
+   "batchEndpoint": "/api/tools/office-pdf-batch",
+   "steps": [
+    "Select one or more presentations.",
+    "Click Convert to PDF.",
+    "Download the PDF."
+   ],
+   "faq": [
+    [
+     "Are animations kept?",
+     "PDF pages are static, so each slide becomes one page."
+    ]
+   ],
+   "action": "Convert to PDF"
+  },
+  {
+   "slug": "jpg-to-pdf",
+   "name": "JPG to PDF",
+   "category": "convert-to",
+   "glyph": "IMG",
+   "tagline": "Turn photos and images into a PDF.",
+   "description": "Convert JPG, PNG and WEBP images to PDF online. Merge them into one PDF or make one PDF per image.",
+   "input": "files",
+   "accept": ".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp",
+   "multiple": true,
+   "minFiles": 1,
+   "kind": "image",
+   "fields": [
+    {
+     "name": "merge",
+     "label": "Output",
+     "type": "select",
+     "default": "true",
+     "options": [
+      {
+       "value": "true",
+       "label": "One PDF with all images"
+      },
+      {
+       "value": "false",
+       "label": "One PDF per image (ZIP)"
+      }
+     ]
+    },
+    {
+     "name": "page_size",
+     "label": "Page size",
+     "type": "select",
+     "default": "fit",
+     "options": [
+      {
+       "value": "fit",
+       "label": "Same as image"
+      },
+      {
+       "value": "a4",
+       "label": "A4"
+      },
+      {
+       "value": "letter",
+       "label": "US Letter"
+      }
+     ]
+    },
+    {
+     "name": "orientation",
+     "label": "Orientation",
+     "type": "select",
+     "default": "auto",
+     "options": [
+      {
+       "value": "auto",
+       "label": "Auto"
+      },
+      {
+       "value": "portrait",
+       "label": "Portrait"
+      },
+      {
+       "value": "landscape",
+       "label": "Landscape"
+      }
+     ]
+    },
+    {
+     "name": "margin",
+     "label": "Margin",
+     "type": "select",
+     "default": "none",
+     "options": [
+      {
+       "value": "none",
+       "label": "No margin"
+      },
+      {
+       "value": "small",
+       "label": "Small"
+      },
+      {
+       "value": "big",
+       "label": "Big"
+      }
+     ]
+    },
+    {
+     "name": "order",
+     "type": "hidden",
+     "default": "selected"
+    }
+   ],
+   "endpoint": "/api/tools/images-pdf",
+   "filesField": "files",
+   "reorder": true,
+   "steps": [
+    "Select your images.",
+    "Arrange them in order and pick page options.",
+    "Click Convert to PDF and download."
+   ],
+   "faq": [
+    [
+     "Is image quality reduced?",
+     "No. Original image data is kept wherever the PDF format allows."
+    ]
+   ],
+   "action": "Convert to PDF"
+  },
+  {
+   "slug": "text-to-pdf",
+   "name": "Text to PDF",
+   "category": "convert-to",
+   "glyph": "TXT",
+   "tagline": "Paste text and get a clean PDF.",
+   "description": "Convert text to PDF online. Paste any text and download a neatly formatted multi-page PDF.",
+   "input": "text",
+   "accept": ".pdf,application/pdf",
+   "multiple": false,
+   "minFiles": 1,
+   "kind": "pdf",
+   "fields": [
+    {
+     "name": "text",
+     "label": "Your text",
+     "type": "textarea",
+     "required": true,
+     "rows": 12,
+     "placeholder": "Paste or type your text here…"
+    }
+   ],
+   "endpoint": "/api/tools/text-pdf",
+   "steps": [
+    "Paste or type your text.",
+    "Click Create PDF.",
+    "Download the PDF."
+   ],
+   "faq": [
+    [
+     "Is there a length limit?",
+     "Very long text works; it flows onto as many pages as needed."
+    ]
+   ],
+   "action": "Create PDF"
+  },
+  {
+   "slug": "html-to-pdf",
+   "name": "HTML to PDF",
+   "category": "convert-to",
+   "glyph": "</>",
+   "tagline": "Turn HTML or a web page into a PDF.",
+   "description": "Convert HTML to PDF online. Paste HTML code and download it as a PDF document.",
+   "input": "text",
+   "accept": ".pdf,application/pdf",
+   "multiple": false,
+   "minFiles": 1,
+   "kind": "pdf",
+   "fields": [
+    {
+     "name": "url",
+     "label": "Web page address",
+     "type": "text",
+     "placeholder": "https://example.com",
+     "privateOnly": true
+    },
+    {
+     "name": "html",
+     "label": "HTML code",
+     "type": "textarea",
+     "rows": 10,
+     "placeholder": "<h1>Hello</h1>…"
+    }
+   ],
+   "endpoint": "/api/tools/html-pdf",
+   "steps": [
+    "Paste your HTML.",
+    "Click Create PDF.",
+    "Download the PDF."
+   ],
+   "faq": [
+    [
+     "Are styles kept?",
+     "Text content is converted. Complex layouts may be simplified."
+    ]
+   ],
+   "action": "Create PDF"
+  },
+  {
+   "slug": "pdf-to-word",
+   "name": "PDF to Word",
+   "category": "convert-from",
+   "glyph": "W",
+   "tagline": "Turn PDFs into editable Word documents.",
+   "description": "Convert PDF to Word online. Turn PDF files into editable DOCX documents, including scanned PDFs.",
+   "input": "files",
+   "accept": ".pdf,application/pdf",
+   "multiple": true,
+   "minFiles": 1,
+   "kind": "pdf",
+   "fields": [
+    {
+     "name": "mode",
+     "label": "Conversion mode",
+     "type": "select",
+     "default": "auto",
+     "options": [
+      {
+       "value": "auto",
+       "label": "Auto (recommended)"
+      },
+      {
+       "value": "layout",
+       "label": "Keep layout"
+      },
+      {
+       "value": "editable",
+       "label": "Most editable"
+      },
+      {
+       "value": "visual",
+       "label": "Exact look (scanned PDFs)"
+      }
+     ]
+    },
+    {
+     "name": "password",
+     "label": "PDF password (only if the file is protected)",
+     "type": "password"
+    }
+   ],
+   "endpoint": "/api/tools/pdf-word",
+   "batchEndpoint": "/api/tools/pdf-word-batch",
+   "steps": [
+    "Select one or more PDFs.",
+    "Choose a conversion mode.",
+    "Click Convert to Word and download the DOCX."
+   ],
+   "faq": [
+    [
+     "Does it work on scanned PDFs?",
+     "Yes. Scanned pages are placed as images so the document looks the same."
+    ]
+   ],
+   "action": "Convert to Word"
+  },
+  {
+   "slug": "pdf-to-powerpoint",
+   "name": "PDF to PowerPoint",
+   "category": "convert-from",
+   "glyph": "P",
+   "tagline": "Turn each PDF page into a slide.",
+   "description": "Convert PDF to PowerPoint online. Create a PPTX with one slide per PDF page.",
+   "input": "files",
+   "accept": ".pdf,application/pdf",
+   "multiple": false,
+   "minFiles": 1,
+   "kind": "pdf",
+   "fields": [
+    {
+     "name": "dpi",
+     "label": "Slide quality",
+     "type": "select",
+     "default": "180",
+     "options": [
+      {
+       "value": "150",
+       "label": "Standard"
+      },
+      {
+       "value": "180",
+       "label": "High (recommended)"
+      },
+      {
+       "value": "240",
+       "label": "Very high"
+      }
+     ]
+    },
+    {
+     "name": "password",
+     "label": "PDF password (only if the file is protected)",
+     "type": "password"
+    }
+   ],
+   "endpoint": "/api/tools/pdf-powerpoint",
+   "steps": [
+    "Select a PDF.",
+    "Choose the slide quality.",
+    "Click Convert and download the PPTX."
+   ],
+   "faq": [
+    [
+     "Can I edit the slides?",
+     "Each slide holds a picture of the page; you can add text and shapes on top."
+    ]
+   ],
+   "action": "Convert to PowerPoint"
+  },
+  {
+   "slug": "pdf-to-excel",
+   "name": "PDF to Excel",
+   "category": "convert-from",
+   "glyph": "X",
+   "tagline": "Pull tables out of PDFs into a spreadsheet.",
+   "description": "Convert PDF to Excel online. Extract tables from PDF pages into XLSX worksheets.",
+   "input": "files",
+   "accept": ".pdf,application/pdf",
+   "multiple": false,
+   "minFiles": 1,
+   "kind": "pdf",
+   "fields": [
+    {
+     "name": "password",
+     "label": "PDF password (only if the file is protected)",
+     "type": "password"
+    }
+   ],
+   "endpoint": "/api/tools/pdf-excel",
+   "steps": [
+    "Select a PDF with tables.",
+    "Click Convert to Excel.",
+    "Download the XLSX."
+   ],
+   "faq": [
+    [
+     "What if no table is found?",
+     "The page text is placed into the sheet line by line instead."
+    ]
+   ],
+   "action": "Convert to Excel"
+  },
+  {
+   "slug": "pdf-to-jpg",
+   "name": "PDF to JPG",
+   "category": "convert-from",
+   "glyph": "JPG",
+   "tagline": "Save PDF pages as high-quality images.",
+   "description": "Convert PDF to JPG or PNG online. Save every page as an image up to 600 DPI, or extract embedded images.",
+   "input": "files",
+   "accept": ".pdf,application/pdf",
+   "multiple": false,
+   "minFiles": 1,
+   "kind": "pdf",
+   "fields": [
+    {
+     "name": "output_mode",
+     "label": "What to export",
+     "type": "select",
+     "default": "pages",
+     "options": [
+      {
+       "value": "pages",
+       "label": "Every page as an image"
+      },
+      {
+       "value": "extract",
+       "label": "Only images inside the PDF"
+      }
+     ]
+    },
+    {
+     "name": "image_format",
+     "label": "Format",
+     "type": "select",
+     "default": "jpg",
+     "options": [
+      {
+       "value": "jpg",
+       "label": "JPG"
+      },
+      {
+       "value": "png",
+       "label": "PNG (lossless)"
+      }
+     ]
+    },
+    {
+     "name": "dpi",
+     "label": "Resolution",
+     "type": "select",
+     "default": "300",
+     "options": [
+      {
+       "value": "200",
+       "label": "200 DPI"
+      },
+      {
+       "value": "300",
+       "label": "300 DPI (recommended)"
+      },
+      {
+       "value": "450",
+       "label": "450 DPI"
+      },
+      {
+       "value": "600",
+       "label": "600 DPI"
+      }
+     ]
+    },
+    {
+     "name": "quality",
+     "label": "JPG quality",
+     "type": "select",
+     "default": "95",
+     "options": [
+      {
+       "value": "90",
+       "label": "90"
+      },
+      {
+       "value": "95",
+       "label": "95 (high)"
+      },
+      {
+       "value": "100",
+       "label": "100 (maximum)"
+      }
+     ]
+    },
+    {
+     "name": "password",
+     "label": "PDF password (only if the file is protected)",
+     "type": "password"
+    }
+   ],
+   "endpoint": "/api/tools/pdf-images",
+   "steps": [
+    "Select a PDF.",
+    "Choose format and resolution.",
+    "Click Convert and download the images (ZIP for many pages)."
+   ],
+   "faq": [
+    [
+     "Which resolution should I choose?",
+     "300 DPI is sharp enough for printing. Use 200 DPI for smaller files."
+    ]
+   ],
+   "action": "Convert to images"
+  },
+  {
+   "slug": "pdf-to-pdfa",
+   "name": "PDF to PDF/A",
+   "category": "convert-from",
+   "glyph": "A",
+   "tagline": "Convert to the archival PDF/A standard.",
+   "description": "Convert PDF to PDF/A online for long-term archiving (PDF/A-1b, 2b or 3b).",
+   "input": "files",
+   "accept": ".pdf,application/pdf",
+   "multiple": false,
+   "minFiles": 1,
+   "kind": "pdf",
+   "fields": [
+    {
+     "name": "level",
+     "label": "PDF/A level",
+     "type": "select",
+     "default": "2b",
+     "options": [
+      {
+       "value": "1b",
+       "label": "PDF/A-1b"
+      },
+      {
+       "value": "2b",
+       "label": "PDF/A-2b (recommended)"
+      },
+      {
+       "value": "3b",
+       "label": "PDF/A-3b"
+      }
+     ]
+    },
+    {
+     "name": "password",
+     "label": "PDF password (only if the file is protected)",
+     "type": "password"
+    }
+   ],
+   "endpoint": "/api/tools/pdfa",
+   "requires": "pdfa",
+   "steps": [
+    "Select a PDF.",
+    "Pick the PDF/A level.",
+    "Click Convert and download."
+   ],
+   "faq": [
+    [
+     "What is PDF/A?",
+     "An ISO standard for PDFs meant to be stored and opened reliably for many years."
+    ]
+   ],
+   "action": "Convert to PDF/A"
+  },
+  {
+   "slug": "pdf-to-markdown",
+   "name": "PDF to Markdown",
+   "category": "convert-from",
+   "glyph": "MD",
+   "tagline": "Extract PDF text as clean Markdown.",
+   "description": "Convert PDF to Markdown online. Extract the readable text of a PDF into a .md file.",
+   "input": "files",
+   "accept": ".pdf,application/pdf",
+   "multiple": false,
+   "minFiles": 1,
+   "kind": "pdf",
+   "fields": [
+    {
+     "name": "password",
+     "label": "PDF password (only if the file is protected)",
+     "type": "password"
+    }
+   ],
+   "endpoint": "/api/tools/pdf-markdown",
+   "steps": [
+    "Select a PDF.",
+    "Click Convert.",
+    "Download the Markdown file."
+   ],
+   "faq": [
+    [
+     "Does it work on scanned PDFs?",
+     "Run OCR PDF first so the text can be read."
+    ]
+   ],
+   "action": "Convert to Markdown"
+  },
+  {
+   "slug": "edit-pdf",
+   "name": "Edit PDF",
+   "category": "edit",
+   "glyph": "EDT",
+   "tagline": "Change text, add images and signatures, highlight and redact.",
+   "description": "Edit PDF online. Change existing text, add text, images and signatures, highlight, redact and rearrange pages.",
+   "input": "editor",
+   "accept": ".pdf,application/pdf",
+   "multiple": false,
+   "minFiles": 1,
+   "kind": "pdf",
+   "fields": [],
+   "steps": [
+    "Open a PDF.",
+    "Click text to change it, or pick a tool and click on the page.",
+    "Download your edited PDF."
+   ],
+   "faq": [
+    [
+     "Can I undo changes?",
+     "Yes. Use Undo, or Reset to go back to the original."
+    ]
+   ],
+   "action": "Open PDF"
+  },
+  {
+   "slug": "sign-pdf",
+   "name": "Sign PDF",
+   "category": "edit",
+   "glyph": "SGN",
+   "tagline": "Add a typed signature to a PDF.",
+   "description": "Sign PDF online. Add a typed signature to any page. Use Edit PDF for drawn signatures.",
+   "input": "files",
+   "accept": ".pdf,application/pdf",
+   "multiple": false,
+   "minFiles": 1,
+   "kind": "pdf",
+   "fields": [
+    {
+     "name": "signature",
+     "label": "Signature text",
+     "type": "text",
+     "required": true,
+     "placeholder": "Your name"
+    },
+    {
+     "name": "page",
+     "label": "Page",
+     "type": "number",
+     "default": 1,
+     "min": 1
+    },
+    {
+     "name": "x",
+     "label": "From left (%)",
+     "type": "number",
+     "default": 10,
+     "min": 0,
+     "max": 95
+    },
+    {
+     "name": "y",
+     "label": "From top (%)",
+     "type": "number",
+     "default": 90,
+     "min": 5,
+     "max": 95
+    },
+    {
+     "name": "size",
+     "label": "Size",
+     "type": "number",
+     "default": 24,
+     "min": 8,
+     "max": 72
+    },
+    {
+     "name": "password",
+     "label": "PDF password (only if the file is protected)",
+     "type": "password"
+    }
+   ],
+   "endpoint": "/api/tools/sign-text",
+   "steps": [
+    "Select a PDF.",
+    "Type your signature and choose where it goes.",
+    "Click Sign PDF and download."
+   ],
+   "faq": [
+    [
+     "Can I draw my signature?",
+     "Yes, use the Edit PDF tool and choose Signature."
+    ]
+   ],
+   "action": "Sign PDF"
+  },
+  {
+   "slug": "watermark-pdf",
+   "name": "Watermark PDF",
+   "category": "edit",
+   "glyph": "WM",
+   "tagline": "Stamp text such as CONFIDENTIAL on every page.",
+   "description": "Add a watermark to PDF online. Stamp text on every page with your choice of size and transparency.",
+   "input": "files",
+   "accept": ".pdf,application/pdf",
+   "multiple": false,
+   "minFiles": 1,
+   "kind": "pdf",
+   "fields": [
+    {
+     "name": "text",
+     "label": "Watermark text",
+     "type": "text",
+     "required": true,
+     "placeholder": "CONFIDENTIAL"
+    },
+    {
+     "name": "opacity",
+     "label": "Transparency (0.05–1)",
+     "type": "number",
+     "default": 0.22,
+     "min": 0.05,
+     "max": 1,
+     "step": 0.05
+    },
+    {
+     "name": "font_size",
+     "label": "Font size",
+     "type": "number",
+     "default": 42,
+     "min": 12,
+     "max": 120
+    },
+    {
+     "name": "password",
+     "label": "PDF password (only if the file is protected)",
+     "type": "password"
+    }
+   ],
+   "endpoint": "/api/tools/watermark",
+   "steps": [
+    "Select a PDF.",
+    "Type the watermark text.",
+    "Click Add watermark and download."
+   ],
+   "faq": [
+    [
+     "Can the watermark be removed later?",
+     "It is drawn onto each page, so it is hard to remove."
+    ]
+   ],
+   "action": "Add watermark"
+  },
+  {
+   "slug": "redact-pdf",
+   "name": "Redact PDF",
+   "category": "edit",
+   "glyph": "RDX",
+   "tagline": "Permanently black out text you choose.",
+   "description": "Redact PDF online. Permanently remove every match of a word or phrase from a PDF.",
+   "input": "files",
+   "accept": ".pdf,application/pdf",
+   "multiple": false,
+   "minFiles": 1,
+   "kind": "pdf",
+   "fields": [
+    {
+     "name": "text",
+     "label": "Text to remove",
+     "type": "text",
+     "required": true,
+     "placeholder": "e.g. phone number"
+    },
+    {
+     "name": "password",
+     "label": "PDF password (only if the file is protected)",
+     "type": "password"
+    }
+   ],
+   "endpoint": "/api/tools/redact-text",
+   "steps": [
+    "Select a PDF.",
+    "Type the exact text to remove.",
+    "Click Redact and download."
+   ],
+   "faq": [
+    [
+     "Is redaction permanent?",
+     "Yes. The text is removed from the file, not just covered."
+    ]
+   ],
+   "action": "Redact text",
+   "danger": true
+  },
+  {
+   "slug": "fill-pdf-form",
+   "name": "Fill PDF form",
+   "category": "edit",
+   "glyph": "FRM",
+   "tagline": "List or fill the form fields in a PDF.",
+   "description": "Fill PDF forms online. Find the form fields in a PDF and fill them with your values.",
+   "input": "files",
+   "accept": ".pdf,application/pdf",
+   "multiple": false,
+   "minFiles": 1,
+   "kind": "pdf",
+   "fields": [
+    {
+     "name": "values",
+     "label": "Field values (JSON)",
+     "type": "textarea",
+     "rows": 6,
+     "default": "{}",
+     "placeholder": "{\"Name\": \"Sagar\", \"Email\": \"name@example.com\"}",
+     "help": "Leave as {} to only list the field names."
+    },
+    {
+     "name": "password",
+     "label": "PDF password (only if the file is protected)",
+     "type": "password"
+    }
+   ],
+   "endpoint": "/api/tools/pdf-forms",
+   "steps": [
+    "Select a PDF form.",
+    "Enter field names and values.",
+    "Click Fill form and download."
+   ],
+   "faq": [
+    [
+     "How do I find the field names?",
+     "Run it once with {} and the result lists every field."
+    ]
+   ],
+   "action": "Fill form"
+  },
+  {
+   "slug": "protect-pdf",
+   "name": "Protect PDF",
+   "category": "security",
+   "glyph": "LCK",
+   "tagline": "Lock a PDF with a password.",
+   "description": "Protect PDF with a password online. Encrypt your PDF so only people with the password can open it.",
+   "input": "files",
+   "accept": ".pdf,application/pdf",
+   "multiple": false,
+   "minFiles": 1,
+   "kind": "pdf",
+   "fields": [
+    {
+     "name": "password",
+     "label": "New password",
+     "type": "password",
+     "required": true
+    },
+    {
+     "name": "current_password",
+     "label": "Current password (only if already protected)",
+     "type": "password"
+    }
+   ],
+   "endpoint": "/api/tools/protect-pdf",
+   "steps": [
+    "Select a PDF.",
+    "Type a new password.",
+    "Click Protect PDF and download."
+   ],
+   "faq": [
+    [
+     "What if I forget the password?",
+     "We cannot recover it. Keep it somewhere safe."
+    ]
+   ],
+   "action": "Protect PDF"
+  },
+  {
+   "slug": "unlock-pdf",
+   "name": "Unlock PDF",
+   "category": "security",
+   "glyph": "UNL",
+   "tagline": "Remove the password from your own PDF.",
+   "description": "Unlock PDF online. Remove password protection from a PDF when you know the password.",
+   "input": "files",
+   "accept": ".pdf,application/pdf",
+   "multiple": false,
+   "minFiles": 1,
+   "kind": "pdf",
+   "fields": [
+    {
+     "name": "password",
+     "label": "Current password",
+     "type": "password",
+     "required": true
+    }
+   ],
+   "endpoint": "/api/tools/unlock-pdf",
+   "steps": [
+    "Select the protected PDF.",
+    "Type its current password.",
+    "Click Unlock and download."
+   ],
+   "faq": [
+    [
+     "Can you unlock a PDF without the password?",
+     "No. We only remove passwords you already know."
+    ]
+   ],
+   "action": "Unlock PDF"
+  },
+  {
+   "slug": "remove-file-password",
+   "name": "Remove file password",
+   "category": "security",
+   "glyph": "KEY",
+   "tagline": "Unlock PDF, Office, ZIP or 7z files you own.",
+   "description": "Remove a known password from PDF, Word, Excel, PowerPoint, ZIP and 7z files online.",
+   "input": "files",
+   "accept": ".pdf,.docx,.xlsx,.pptx,.zip,.7z",
+   "multiple": false,
+   "minFiles": 1,
+   "kind": "any",
+   "fields": [
+    {
+     "name": "password",
+     "label": "Current password",
+     "type": "password",
+     "required": true
+    }
+   ],
+   "endpoint": "/api/tools/remove-file-password",
+   "steps": [
+    "Select the protected file.",
+    "Type its current password.",
+    "Click Remove password and download."
+   ],
+   "faq": [
+    [
+     "Which files are supported?",
+     "PDF, DOCX, XLSX, PPTX, ZIP and 7z."
+    ]
+   ],
+   "action": "Remove password"
+  },
+  {
+   "slug": "compare-pdf",
+   "name": "Compare PDF",
+   "category": "security",
+   "glyph": "CMP",
+   "tagline": "Spot text differences between two PDFs.",
+   "description": "Compare two PDFs online and get a report of the text differences.",
+   "input": "dual",
+   "accept": ".pdf,application/pdf",
+   "multiple": false,
+   "minFiles": 1,
+   "kind": "pdf",
+   "fields": [],
+   "endpoint": "/api/tools/compare-pdf",
+   "steps": [
+    "Choose the first PDF.",
+    "Choose the second PDF.",
+    "Click Compare and open the report."
+   ],
+   "faq": [
+    [
+     "Does it compare images?",
+     "No, it compares the text of the two files."
+    ]
+   ],
+   "action": "Compare PDFs"
+  },
+  {
+   "slug": "image-converter",
+   "name": "Image converter",
+   "category": "media",
+   "glyph": "PNG",
+   "tagline": "Convert between PNG, JPG, WEBP and BMP.",
+   "description": "Convert images online between PNG, JPG, WEBP and BMP with quality control.",
+   "input": "files",
+   "accept": "image/*",
+   "multiple": false,
+   "minFiles": 1,
+   "kind": "image",
+   "fields": [
+    {
+     "name": "target",
+     "label": "Convert to",
+     "type": "select",
+     "default": "PNG",
+     "options": [
+      {
+       "value": "PNG",
+       "label": "PNG"
+      },
+      {
+       "value": "JPEG",
+       "label": "JPG"
+      },
+      {
+       "value": "WEBP",
+       "label": "WEBP"
+      },
+      {
+       "value": "BMP",
+       "label": "BMP"
+      }
+     ]
+    },
+    {
+     "name": "quality",
+     "label": "Quality (50–100)",
+     "type": "number",
+     "default": 95,
+     "min": 50,
+     "max": 100
+    }
+   ],
+   "endpoint": "/api/tools/image-convert",
+   "steps": [
+    "Select an image.",
+    "Choose the new format.",
+    "Click Convert and download."
+   ],
+   "faq": [
+    [
+     "Is PNG lossless?",
+     "Yes. PNG and BMP keep every pixel; JPG and WEBP use the quality setting."
+    ]
+   ],
+   "action": "Convert image"
+  },
+  {
+   "slug": "compress-video",
+   "name": "Compress video",
+   "category": "media",
+   "glyph": "VID",
+   "tagline": "Shrink videos for WhatsApp, email and uploads.",
+   "description": "Compress video online. Reduce MP4, MOV, MKV and AVI file size with real progress.",
+   "input": "files",
+   "accept": ".mp4,.mov,.mkv,.avi,.webm,.m4v,video/*",
+   "multiple": false,
+   "minFiles": 1,
+   "kind": "video",
+   "fields": [
+    {
+     "name": "mode",
+     "label": "Compression level",
+     "type": "cards",
+     "default": "balanced",
+     "options": [
+      {
+       "value": "high",
+       "label": "High quality",
+       "hint": "Gentle compression"
+      },
+      {
+       "value": "balanced",
+       "label": "Recommended",
+       "hint": "Good size and quality"
+      },
+      {
+       "value": "smaller",
+       "label": "Smallest",
+       "hint": "Biggest saving"
+      }
+     ]
+    },
+    {
+     "name": "resolution",
+     "label": "Maximum resolution",
+     "type": "select",
+     "default": "source",
+     "options": [
+      {
+       "value": "source",
+       "label": "Keep original"
+      },
+      {
+       "value": "1080",
+       "label": "1080p"
+      },
+      {
+       "value": "720",
+       "label": "720p"
+      },
+      {
+       "value": "480",
+       "label": "480p"
+      }
+     ]
+    }
+   ],
+   "endpoint": "/api/compress/video",
+   "steps": [
+    "Select a video.",
+    "Choose a compression level.",
+    "Click Compress video and download."
+   ],
+   "faq": [
+    [
+     "How long does it take?",
+     "Roughly the length of the video or less, depending on the server."
+    ]
+   ],
+   "action": "Compress video"
+  }
+ ]
+}

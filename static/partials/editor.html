@@ -1,0 +1,66 @@
+<div id="editorEmpty" class="sheet editor-open">
+  <div>
+    <h2 style="font-size:1.6rem;line-height:32px;margin:0">Open a PDF to edit</h2>
+    <p class="muted" style="line-height:32px;margin:0">Click any text to change it, or add text, images and signatures where you click.</p>
+    <p class="sheet-note">Files are deleted automatically after you leave.</p>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start">
+    <input id="editorPassword" class="password-input" type="password" placeholder="PDF password (only if protected)" autocomplete="off" style="border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;width:260px">
+    <label class="btn primary big">Open PDF<input id="editorFile" type="file" accept="application/pdf" hidden></label>
+    <div id="editorOpenStatus" class="open-status hidden"><div><span>Uploading</span><b>0%</b></div><i><em style="width:0%"></em></i></div>
+  </div>
+</div>
+<div id="editorWorkspace" class="editor-shell hidden">
+        <div class="editor-commandbar">
+          <div class="document-chip"><span class="doc-badge">PDF</span><div><strong id="editorFilename">document.pdf</strong><small id="editorMeta">0 pages · 0 MB</small></div></div>
+          <div class="command-tools">
+            <button class="command active" data-tool="select" title="Select text"><span>↖</span>Select</button>
+            <button class="command" data-tool="text" title="Add text"><span>T</span>Text</button>
+            <button class="command" data-tool="image" title="Insert image"><span>▧</span>Image</button>
+            <button class="command" data-tool="signature" title="Add signature"><span>⌁</span>Signature</button>
+            <button class="command" data-tool="highlight" title="Highlight"><span>▰</span>Highlight</button>
+            <button class="command" data-tool="redact" title="Redact"><span>■</span>Redact</button>
+          </div>
+          <div class="command-actions">
+            <button class="btn ghost" id="undoBtn">Undo</button>
+            <button class="btn ghost" id="resetBtn">Reset</button>
+            <a class="btn primary" id="editorDownload" href="#">Download PDF</a>
+          </div>
+        </div>
+        <div class="editor-body">
+          <aside class="page-panel">
+            <div class="panel-title"><b>Pages</b><span id="pageCount">0</span></div>
+            <div id="pageList" class="page-list"></div>
+            <div class="page-actions"><button id="rotateLeft">Rotate left</button><button id="rotateRight">Rotate right</button><button id="duplicatePage">Duplicate</button><button id="deletePage">Delete</button></div>
+            <details class="page-order"><summary>Reorder / duplicate pages</summary><input id="pageOrder" placeholder="1-4,6,5"><button id="applyOrder">Apply order</button></details>
+          </aside>
+          <section class="document-stage">
+            <div class="stage-toolbar"><span id="canvasHint">Click text to select and edit</span><div class="zoom-tools"><button data-zoom="fit" class="zoom active">Fit</button><button data-zoom="0.85" class="zoom">85%</button><button data-zoom="1" class="zoom">100%</button><button data-zoom="1.2" class="zoom">120%</button></div></div>
+            <div class="document-scroll">
+              <div id="pdfCanvas" class="pdf-canvas fit">
+                <img id="pageImage" alt="PDF page" draggable="false" />
+                <div id="textLayer" class="text-layer"></div>
+                <div id="placementMarker" class="placement-marker hidden"></div>
+                <div id="pageLoading" class="page-loading hidden"><span></span><b>Loading page…</b></div>
+              </div>
+            </div>
+          </section>
+          <aside class="property-panel">
+            <div class="property-head"><b>Properties</b><span id="inspectorContext">Nothing selected</span></div>
+            <div id="selectPanel" class="property-content">
+              <div class="inspector-empty"><div>↖</div><b>Select text on the PDF</b><p>Only the active page is analyzed, so editing remains fast even on large PDFs.</p></div>
+              <div id="textEditFields" class="hidden">
+                <label>Text<textarea id="selectedText" rows="5"></textarea></label>
+                <div class="field-row"><label>Font size<input id="selectedSize" type="number" min="4" max="96" step="0.5"></label><label>Color<input id="selectedColor" type="color"></label></div>
+                <div id="selectedFont" class="font-note"></div>
+                <button class="btn primary block" id="applyTextEdit">Apply text change</button>
+              </div>
+            </div>
+            <div id="textPanel" class="property-content hidden"><h3>Add text</h3><p>Choose this tool, click the page, then place the text.</p><label>Text<textarea id="newText" rows="4" placeholder="Type new text"></textarea></label><div class="field-row"><label>Size<input id="newTextSize" type="number" value="14" min="6" max="96"></label><label>Color<input id="newTextColor" type="color" value="#111827"></label></div><div class="field-row"><label>Width %<input id="newTextWidth" type="number" value="45" min="10" max="90"></label><label>Height %<input id="newTextHeight" type="number" value="8" min="3" max="40"></label></div><button class="btn primary block" id="placeTextBtn">Place text</button></div>
+            <div id="imagePanel" class="property-content hidden"><h3>Insert image</h3><p>Select an image and click its position on the page.</p><label class="mini-upload">Choose PNG / JPG / WEBP<input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp"></label><label>Width <input id="imageWidth" type="range" min="5" max="70" value="25"><span id="imageWidthVal">25%</span></label><button class="btn primary block" id="placeImageBtn">Place image</button></div>
+            <div id="signaturePanel" class="property-content hidden"><h3>Signature</h3><div class="segmented"><button class="sig-tab active" data-sig="draw">Draw</button><button class="sig-tab" data-sig="upload">Upload</button></div><div id="sigDraw"><canvas id="signatureCanvas" width="520" height="220"></canvas><button class="link-btn" id="clearSignature">Clear</button></div><div id="sigUpload" class="hidden"><label class="mini-upload">Upload signature image<input id="signatureFile" type="file" accept="image/png,image/jpeg,image/webp"></label></div><label>Width <input id="signatureWidth" type="range" min="8" max="55" value="24"><span id="signatureWidthVal">24%</span></label><button class="btn primary block" id="placeSignatureBtn">Place signature</button></div>
+            <div id="highlightPanel" class="property-content hidden"><h3>Highlight</h3><p>Click a text region on the current page.</p><div id="highlightSelected" class="selected-box">Nothing selected</div><button class="btn primary block" id="highlightBtn">Highlight selected text</button></div>
+            <div id="redactPanel" class="property-content hidden"><h3>Permanent redaction</h3><div class="warning-box">Redaction permanently removes the selected underlying text. Undo is available before download.</div><div id="redactSelected" class="selected-box">Nothing selected</div><button class="btn danger block" id="redactBtn">Redact selected text</button></div>
+          </aside>
+        </div>
+      </div>

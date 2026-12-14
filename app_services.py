@@ -84,6 +84,8 @@ if ($Family -eq 'word') {
   $app = New-Object -ComObject Word.Application
   try {
     $app.Visible = $false
+    $app.DisplayAlerts = 0
+    $app.AutomationSecurity = 3
     $doc = $app.Documents.Open($InputPath, $false, $true)
     try { $doc.ExportAsFixedFormat($OutputPath, 17) } finally { $doc.Close($false) }
   } finally { $app.Quit() }
@@ -93,6 +95,8 @@ elseif ($Family -eq 'excel') {
   try {
     $app.Visible = $false
     $app.DisplayAlerts = $false
+    $app.AutomationSecurity = 3
+    $app.EnableEvents = $false
     $book = $app.Workbooks.Open($InputPath, 0, $true)
     try { $book.ExportAsFixedFormat(0, $OutputPath) } finally { $book.Close($false) }
   } finally { $app.Quit() }
@@ -100,6 +104,7 @@ elseif ($Family -eq 'excel') {
 elseif ($Family -eq 'powerpoint') {
   $app = New-Object -ComObject PowerPoint.Application
   try {
+    $app.AutomationSecurity = 3
     $pres = $app.Presentations.Open($InputPath, $true, $false, $false)
     try { $pres.SaveAs($OutputPath, 32) } finally { $pres.Close() }
   } finally { $app.Quit() }
