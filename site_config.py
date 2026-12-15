@@ -81,6 +81,10 @@ class Settings:
     # Public mode turns on rate limits and disables features that are only
     # safe on a private network (URL fetching, browser HTML rendering, macros).
     public_mode: bool = field(default_factory=lambda: _bool("PUBLIC_MODE", False))
+    # In-house mode: no sign-up, Premium, pricing or ads; everyone gets full limits.
+    inhouse_mode: bool = field(default_factory=lambda: _bool("INHOUSE_MODE", True))
+    # Ask each person their name once, so the activity report shows who did what.
+    ask_name: bool = field(default_factory=lambda: _bool("ASK_NAME", True))
     trust_proxy_headers: bool = field(default_factory=lambda: _bool("TRUST_PROXY_HEADERS", False))
     secret_key: str = field(default_factory=_secret_key)
     data_dir: Path = field(default_factory=lambda: Path(_str("DATA_DIR", str(ROOT / "data"))))
@@ -124,9 +128,25 @@ class Settings:
         show_ads=False,
     ))
 
+    inhouse_plan: Plan = field(default_factory=lambda: Plan(
+        name="inhouse",
+        max_file_mb=_int("INHOUSE_MAX_FILE_MB", 4096),
+        max_video_mb=_int("INHOUSE_MAX_VIDEO_MB", 16384),
+        max_files_per_job=_int("INHOUSE_MAX_FILES", 500),
+        jobs_per_hour=_int("INHOUSE_JOBS_PER_HOUR", 100000),
+        concurrent_jobs=_int("INHOUSE_CONCURRENT_JOBS", 8),
+        show_ads=False,
+    ))
+
     @property
     def ads_enabled(self) -> bool:
+        if self.inhouse_mode:
+            return False
         return bool(self.adsense_client) or self.ad_placeholders
+
+    @property
+    def accounts_enabled(self) -> bool:
+        return not self.inhouse_mode
 
     @property
     def payments_enabled(self) -> bool:

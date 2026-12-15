@@ -4,6 +4,9 @@ This guide puts the app online at your own web address (for example `https://sas
 **Cloudflare Tunnel**, which is free, gives you HTTPS automatically, needs no router or port-forwarding changes,
 and keeps your PC's real IP address hidden.
 
+Sashova starts in **in-house mode** (`INHOUSE_MODE=true`): no sign-up, Premium or ads, and the admin report at
+`/admin` shows who used which tool. Steps 6 and 7 (ads and payments) only apply if you set `INHOUSE_MODE=false`.
+
 You need: the PC that runs the app, about ₹800–1,000 a year for a domain name, and about one hour.
 
 ---
@@ -62,6 +65,8 @@ FREE_MAX_FILE_MB=50
 FREE_MAX_VIDEO_MB=95
 PREMIUM_MAX_FILE_MB=95
 PREMIUM_MAX_VIDEO_MB=95
+INHOUSE_MAX_FILE_MB=95
+INHOUSE_MAX_VIDEO_MB=95
 ```
 
 Save, then restart the app (`STOP_PORT_3462.bat`, then `launch_studio.bat`). Open `https://sashova.com` from your phone

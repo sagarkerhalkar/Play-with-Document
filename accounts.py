@@ -255,6 +255,8 @@ def delete_session(token: str | None) -> None:
 
 
 def plan_for(user: User | None) -> Plan:
+    if settings.inhouse_mode:
+        return settings.inhouse_plan
     return settings.premium_plan if user and user.is_premium else settings.free_plan
 
 
@@ -351,3 +353,36 @@ def handle_webhook(raw_body: bytes, signature: str) -> bool:
     if order_id and payment_id:
         _mark_paid(order_id, payment_id)
     return True
+
+
+# ------------------------------ admin (activity report) ------------------------------
+ADMIN_EMAIL = "admin@sashova.local"
+
+
+def admin_exists() -> bool:
+    with _db_lock:
+        return _conn.execute("SELECT 1 FROM users WHERE email=? AND is_admin=1", (ADMIN_EMAIL,)).fetchone() is not None
+
+
+def set_admin_password(password: str) -> User:
+    _validate_password(password)
+    h = hash_password(password)
+    with _db_lock:
+        row = _conn.execute("SELECT id FROM users WHERE email=?", (ADMIN_EMAIL,)).fetchone()
+        if row:
+            _conn.execute("UPDATE users SET password_hash=?, is_admin=1 WHERE id=?", (h, row["id"]))
+            _conn.execute("DELETE FROM sessions WHERE user_id=?", (row["id"],))
+        else:
+            _conn.execute("INSERT INTO users(email, name, password_hash, is_admin, created_at) VALUES (?,?,?,?,?)",
+                          (ADMIN_EMAIL, "Admin", h, 1, int(time.time())))
+        _conn.commit()
+        row = _conn.execute("SELECT * FROM users WHERE email=?", (ADMIN_EMAIL,)).fetchone()
+    return _row_to_user(row)  # type: ignore[return-value]
+
+
+def authenticate_admin(password: str) -> User:
+    with _db_lock:
+        row = _conn.execute("SELECT * FROM users WHERE email=? AND is_admin=1", (ADMIN_EMAIL,)).fetchone()
+    if not row or not verify_password(password or "", row["password_hash"]):
+        raise AuthError("Wrong admin password.")
+    return _row_to_user(row)  # type: ignore[return-value]

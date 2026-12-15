@@ -61,6 +61,55 @@
 
   window.NT = { $, $$, BOOT, toast, api, postJSON, fmtBytes, fmtTime, escapeHtml, pushAd };
 
+  // In-house: ask each person their name once, so the admin report shows who did what.
+  const getName = () => {
+    const m = document.cookie.match(/(?:^|; )sv_name=([^;]*)/);
+    try { return m ? decodeURIComponent(m[1]) : ''; } catch { return ''; }
+  };
+  const setName = name => {
+    document.cookie = `sv_name=${encodeURIComponent(name)}; max-age=${60 * 60 * 24 * 365 * 2}; path=/; samesite=lax`;
+  };
+  function showName() {
+    const chip = $('#nameChip');
+    if (!chip) return;
+    const n = getName();
+    chip.classList.remove('hidden');
+    $('#nameText').textContent = n || 'Add your name';
+    $('#nameInitial').textContent = n ? n[0].toUpperCase() : '?';
+  }
+  function askName(force) {
+    if (!BOOT.ask_name || (!force && (getName() || sessionStorage.getItem('sv_name_skip')))) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'modal';
+    wrap.innerHTML = `<form class="modal-card" role="dialog" aria-modal="true" aria-labelledby="nameTitle">
+        <h2 id="nameTitle">What's your name?</h2>
+        <p class="muted">It's shown in the admin's activity report next to the tasks you run. You only need to type it once on this computer.</p>
+        <input name="n" maxlength="40" autocomplete="name" placeholder="e.g. Priya, Accounts" value="${escapeHtml(getName())}">
+        <div class="modal-actions"><button class="btn text" type="button" data-skip>${force ? 'Cancel' : 'Skip'}</button><button class="btn primary" type="submit">Save</button></div>
+      </form>`;
+    document.body.appendChild(wrap);
+    const input = $('input', wrap);
+    setTimeout(() => input.focus(), 50);
+    const close = () => wrap.remove();
+    $('[data-skip]', wrap).addEventListener('click', () => { if (!force) sessionStorage.setItem('sv_name_skip', '1'); close(); });
+    wrap.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    $('form', wrap).addEventListener('submit', e => {
+      e.preventDefault();
+      const v = input.value.replace(/[<>"]/g, '').trim().slice(0, 40);
+      if (!v) { input.focus(); return; }
+      setName(v);
+      showName();
+      close();
+      toast(`Thanks, ${v}.`);
+    });
+  }
+  if (BOOT.ask_name) {
+    showName();
+    const chip = $('#nameChip');
+    if (chip) chip.addEventListener('click', () => askName(true));
+    askName(false);
+  }
+
   // Server-rendered ad units
   document.addEventListener('DOMContentLoaded', () => pushAd(document.querySelector('main')));
 
