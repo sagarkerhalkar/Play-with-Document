@@ -31,6 +31,11 @@ def catalog() -> dict:
     return _catalog_cache["data"]
 
 
+def tool_name(slug: str) -> str:
+    t = catalog()["by_slug"].get(slug or "")
+    return t["name"] if t else ""
+
+
 def e(v: Any) -> str:
     return html.escape("" if v is None else str(v), quote=True)
 
@@ -87,7 +92,10 @@ def nav_menu() -> str:
 
 
 def header(user: Any) -> str:
-    if user:
+    if settings.inhouse_mode:
+        account = ('<button class="name-chip hidden" id="nameChip" type="button" title="Change your name">'
+                   '<span class="avatar" id="nameInitial">?</span><span id="nameText"></span></button>') if settings.ask_name else ""
+    elif user:
         badge = '<span class="badge-premium">Premium</span>' if user.is_premium else ""
         initial = e((user.name or user.email or "?")[:1].upper())
         account = f'<a class="account-chip" href="/account">{badge}<span class="avatar">{initial}</span><span class="sr-only">My account</span></a>'
@@ -102,7 +110,7 @@ def header(user: Any) -> str:
         <div class="mega">{nav_menu()}</div></div>
       <a href="/compress-pdf">Compress</a><a href="/merge-pdf">Merge</a>
       <a href="/pdf-to-word">PDF to Word</a><a href="/edit-pdf">Edit PDF</a>
-      <a href="/pricing">Pricing</a>
+      {'' if settings.inhouse_mode else '<a href="/pricing">Pricing</a>'}
     </nav>
     <div class="header-actions">{account}</div>
     <button class="burger" type="button" aria-label="Open menu"><span></span><span></span><span></span></button>
@@ -117,13 +125,18 @@ def footer() -> str:
         links = "".join(f'<a href="/{e(t["slug"])}">{e(t["name"])}</a>' for t in cat["tools"] if t["category"] == c["id"])
         cols.append(f'<div><h4>{e(c["name"])}</h4>{links}</div>')
     year = _dt.date.today().year
+    if settings.inhouse_mode:
+        company_col = '<div><h4>Company</h4><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a></div>'
+    else:
+        company_col = ('<div><h4>Company</h4><a href="/pricing">Pricing</a><a href="/about">About</a><a href="/contact">Contact</a>'
+                       '<a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="/refund-policy">Refund policy</a></div>')
     return f"""
 <footer class="site-footer">
   <div class="wrap footer-grid">
     <div class="footer-brand"><a class="logo" href="/">{LOGO}<span class="logo-text">{e(settings.site_name)}</span></a>
       <p>Free online tools for PDF, documents, images and video. Files are deleted automatically after {settings.file_retention_minutes} minutes.</p></div>
     {''.join(cols)}
-    <div><h4>Company</h4><a href="/pricing">Pricing</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="/refund-policy">Refund policy</a></div>
+    {company_col}
   </div>
   <div class="wrap footer-bottom">© {year} {e(settings.company_name)}. All rights reserved.</div>
 </footer>"""
@@ -143,6 +156,8 @@ def boot_payload(page: str, user: Any, plan: Any, show_ads: bool, tool: dict | N
         "payments": {"enabled": settings.payments_enabled, "monthly": settings.premium_monthly_inr,
                      "yearly": settings.premium_yearly_inr, "site": settings.site_name},
         "features": {"html_url": not settings.public_mode},
+        "inhouse": settings.inhouse_mode,
+        "ask_name": settings.inhouse_mode and settings.ask_name and page not in {"admin"},
         "capabilities": capabilities,
         "retention_minutes": settings.file_retention_minutes,
     }
@@ -241,10 +256,10 @@ def home_body(show_ads: bool) -> str:
     <div>{svg("devices", 28)}<h3>Works on any device</h3><p>Windows, Mac, Linux, Android or iPhone. All you need is a browser.</p></div>
   </div>
 </section>
-<section class="wrap cta-wrap"><div class="premium-cta">
+{"" if settings.inhouse_mode else f'''<section class="wrap cta-wrap"><div class="premium-cta">
   <div><h2>Sashova Premium</h2><p>No ads, bigger files, more tasks at once. From ₹{settings.premium_monthly_inr} a month.</p></div>
   <a class="btn light big" href="/pricing">See plans</a>
-</div></section>"""
+</div></section>'''}"""
 
 
 def tool_body(tool: dict, show_ads: bool, available: bool) -> str:
@@ -412,7 +427,7 @@ def legal_body(kind: str) -> str:
         return f"""<section class="wrap legal"><h1>About {site}</h1>
 <p>{site} is a set of fast, simple tools for everyday document work: merging and splitting PDFs, compressing files, converting between PDF, Word, Excel, PowerPoint and images, editing and signing PDFs, and compressing videos.</p>
 <p>Every tool runs on our own server. Files are processed and then deleted automatically, normally within {mins} minutes.</p>
-<p>The free version is supported by advertising. <a href="/pricing">Premium</a> removes ads and raises the limits.</p></section>"""
+{"" if settings.inhouse_mode else '<p>The free version is supported by advertising. <a href="/pricing">Premium</a> removes ads and raises the limits.</p>'}</section>"""
     if kind == "contact":
         mail = f'<a href="mailto:{e(settings.contact_email)}">{e(settings.contact_email)}</a>' if settings.contact_email else "<i>Contact email not configured yet.</i>"
         return f"""<section class="wrap legal"><h1>Contact us</h1>
@@ -447,7 +462,7 @@ def register(app: FastAPI, *, current: Callable[[], dict], capabilities: Callabl
 
     @app.get("/robots.txt", response_class=PlainTextResponse)
     def robots():
-        return f"User-agent: *\nDisallow: /api/\nDisallow: /account\nSitemap: {settings.public_base_url}/sitemap.xml\n"
+        return f"User-agent: *\nDisallow: /api/\nDisallow: /account\nDisallow: /admin\nSitemap: {settings.public_base_url}/sitemap.xml\n"
 
     @app.get("/ads.txt", response_class=PlainTextResponse)
     def ads_txt():
@@ -458,7 +473,7 @@ def register(app: FastAPI, *, current: Callable[[], dict], capabilities: Callabl
 
     @app.get("/sitemap.xml")
     def sitemap():
-        paths = ["/", "/pricing", "/about", "/contact", "/privacy", "/terms", "/refund-policy"] + [f"/{t['slug']}" for t in catalog()["tools"]]
+        paths = ["/", "/about", "/contact", "/privacy"] + ([] if settings.inhouse_mode else ["/pricing", "/terms", "/refund-policy"]) + [f"/{t['slug']}" for t in catalog()["tools"]]
         urls = "".join(f"<url><loc>{e(settings.public_base_url + p)}</loc></url>" for p in paths)
         xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>'
         return Response(xml, media_type="application/xml")
@@ -485,6 +500,8 @@ def register(app: FastAPI, *, current: Callable[[], dict], capabilities: Callabl
                         "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any",
                         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}},
             )
+        if settings.inhouse_mode and slug in {"pricing", "login", "signup", "account", "refund-policy"}:
+            return Response(status_code=303, headers={"Location": "/"})
         if slug == "pricing":
             return render_page(**common, page="pricing", title=f"Pricing – {settings.site_name} Premium",
                                description="Use every tool free, or go Premium for no ads and bigger files.",

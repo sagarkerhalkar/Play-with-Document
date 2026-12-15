@@ -38,7 +38,9 @@ from app_services import (
     format_bytes,
 )
 import accounts
+import activity
 import web
+from urllib.parse import unquote
 from site_config import settings
 from pdf_engine import (
     PdfEngineError,
@@ -88,6 +90,7 @@ _jobs: dict[str, dict[str, Any]] = {}
 
 # ------------------------------ PUBLIC SITE GUARD ------------------------------
 VID_COOKIE = "sv_vid"
+NAME_COOKIE = "sv_name"
 SESSION_COOKIE = "sv_session"
 _VID_RE = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 _request_ctx: contextvars.ContextVar[dict] = contextvars.ContextVar("sv_request_ctx", default={})
@@ -160,8 +163,12 @@ async def site_guard(request: Request, call_next):
     user = accounts.user_from_session(request.cookies.get(SESSION_COOKIE))
     plan = accounts.plan_for(user)
     ip = client_ip(request)
+    person = re.sub(r"[\x00-\x1f<>\"]", "", unquote(request.cookies.get(NAME_COOKIE, ""))).strip()[:40]
+    tool_slug = request.headers.get("x-sashova-tool", "")[:60]
     ctx = {"vid": vid, "user": user, "plan": plan, "ip": ip, "uploads": 0, "jobs": [],
-           "video": path == "/api/compress/video"}
+           "video": path == "/api/compress/video", "person": person,
+           "browser": activity.short_browser(request.headers.get("user-agent", "")),
+           "tool": web.tool_name(tool_slug)}
     token = _request_ctx.set(ctx)
     try:
         m = _OWNED_RE.match(path)
@@ -174,6 +181,8 @@ async def site_guard(request: Request, call_next):
                     item["touched"] = time.time()
             if owner and owner != vid:
                 return _api_error(404, "Not found. Files are only available in the browser that uploaded them.")
+        if settings.inhouse_mode and (path.startswith("/api/auth/") or path.startswith("/api/billing/")):
+            return _api_error(404, "Accounts are turned off on this site.")
         if request.method == "POST" and (path.startswith("/api/auth/") or (path.startswith("/api/billing/") and path != "/api/billing/webhook")):
             if not _same_origin(request):
                 return _api_error(403, "Cross-site request blocked.")
@@ -382,10 +391,40 @@ def editor_info(sid: str) -> dict:
 
 
 def set_job(job_id: str, **kwargs: Any) -> None:
+    record = None
     with _lock:
         if job_id in _jobs:
-            _jobs[job_id].update(kwargs)
-            _jobs[job_id]["updated_at"] = time.time()
+            j = _jobs[job_id]
+            j.update(kwargs)
+            j["updated_at"] = time.time()
+            if j.get("state") in {"done", "error"} and not j.get("logged"):
+                j["logged"] = True
+                record = dict(j)
+    if record:
+        _log_job(record)
+
+
+def _dir_size(d: Path, exclude: str | None = None) -> int:
+    total = 0
+    for p in d.rglob("*"):
+        try:
+            if p.is_file() and str(p) != exclude:
+                total += p.stat().st_size
+        except OSError:
+            pass
+    return total
+
+
+def _log_job(j: dict[str, Any]) -> None:
+    out = j.get("output")
+    in_bytes = j.get("original_size") or _dir_size(JOBS_ROOT / j["id"], exclude=out)
+    activity.log(
+        job_id=j["id"], person=j.get("person", ""), device=(j.get("owner") or "")[:8], ip=j.get("ip", ""),
+        browser=j.get("browser", ""), tool=j.get("tool") or j.get("kind", ""), files=[j.get("filename", "")],
+        in_bytes=in_bytes, out_bytes=j.get("output_size", 0) if j.get("state") == "done" else 0,
+        seconds=time.time() - j.get("created_at", time.time()), status=j.get("state", "done"),
+        error=j.get("error", "") or "", ts=j.get("created_at"),
+    )
 
 
 def new_job(kind: str, filename: str) -> tuple[str, Path]:
@@ -405,6 +444,10 @@ def new_job(kind: str, filename: str) -> tuple[str, Path]:
             "created_at": time.time(),
             "updated_at": time.time(),
             "owner": current_ctx().get("vid", ""),
+            "person": current_ctx().get("person", ""),
+            "ip": current_ctx().get("ip", ""),
+            "browser": current_ctx().get("browser", ""),
+            "tool": current_ctx().get("tool", "") or kind,
         }
     current_ctx().setdefault("jobs", []).append(jid)
     return jid, d
@@ -1614,7 +1657,7 @@ async def editor_open(file: UploadFile = File(...), password: str = Form("")):
         raise
     shutil.copy2(source, current)
     _sessions[sid] = {"dir": str(d), "filename": safe_name(file.filename, "document.pdf"), "password": password, "history": [], "version": 1,
-                      "owner": current_ctx().get("vid", ""), "touched": time.time()}
+                      "owner": current_ctx().get("vid", ""), "touched": time.time(), "opened_at": time.time()}
     return editor_info(sid)
 
 
@@ -1780,6 +1823,16 @@ def editor_reset(sid: str):
 @app.get("/api/editor/{sid}/download")
 def editor_download(sid: str):
     sdir(sid); name = f"{Path(_sessions[sid]['filename']).stem}_edited.pdf"
+    m = _sessions[sid]
+    ctx = current_ctx()
+    try:
+        src, cur = Path(m["dir"]) / "source.pdf", current_pdf(sid)
+        activity.log(job_id=sid, person=ctx.get("person", ""), device=(ctx.get("vid") or "")[:8], ip=ctx.get("ip", ""),
+                     browser=ctx.get("browser", ""), tool="Edit PDF", files=[m["filename"]],
+                     in_bytes=src.stat().st_size if src.exists() else 0, out_bytes=cur.stat().st_size if cur.exists() else 0,
+                     seconds=time.time() - m.get("opened_at", time.time()), status="done", ts=m.get("opened_at"))
+    except Exception:
+        pass
     return FileResponse(current_pdf(sid), media_type="application/pdf", filename=name)
 
 
@@ -2261,6 +2314,9 @@ def _cleanup_loop() -> None:
 threading.Thread(target=_cleanup_loop, name="sv-cleanup", daemon=True).start()
 
 # Page routes are registered last so /api routes always win.
+import admin  # noqa: E402
+
+admin.register(app, current=current_ctx, rate_check=_rate_check, client_ip=client_ip)
 web.register(app, current=current_ctx, capabilities=capabilities)
 
 
